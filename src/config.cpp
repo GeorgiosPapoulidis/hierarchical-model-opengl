@@ -15,13 +15,16 @@ double currentBodyRotationIncrement = 0;
 double currentNeckRotationIncrement = 0;
 double currentFrontLegRotationIncrement = 0;
 
-std::map<int, std::array<GLdouble, 16>> modelviewMatricesMap;;
-std::map<int, std::array<GLdouble, 16>> modelviewOldMatricesMap;;
+std::map<int, std::array<GLdouble, 16>> modelviewMatricesMap;
+;
+std::map<int, std::array<GLdouble, 16>> modelviewOldMatricesMap;
+;
 
 std::mt19937 globalRNG(std::random_device{}());
 std::uniform_real_distribution<float> positionDistribution(-250.0, 250.0);
 std::uniform_real_distribution<float> colorDistribution(0.0, 1.0);
-std::uniform_real_distribution<float> speedDistribution(MINIMUM_PARTICLE_SPEED, MAXIMUM_PARTICLE_SPEED);
+std::uniform_real_distribution<float> speedDistribution(
+    MINIMUM_PARTICLE_SPEED, MAXIMUM_PARTICLE_SPEED);
 
 std::map<int, int> rightClickMenuIDsMap;
 
@@ -29,7 +32,8 @@ int currentQuestionID = INITIAL_PROJECT_QUESTION_ID;
 
 bool leftButtonHeldDown = false;
 bool zButtonHeldDown = false;
-int keyboardModifiers=0;;
+int keyboardModifiers = 0;
+;
 
 bool collisionLossesEnabled = DEFAULT_COLLISION_ENERGY_LOSSES;
 bool windEnabled = DEFAULT_WIND;
