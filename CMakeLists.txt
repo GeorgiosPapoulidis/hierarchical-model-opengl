@@ -1,18 +1,23 @@
-cmake_minimum_required(VERSION 3.10)
-project(FreeGLUTCustomDemo)
+cmake_minimum_required(VERSION 3.13)
+project(hierarchical-model-opengl)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type (Debug, Release, RelWithDebInfo, MinSizeRel)" FORCE)
+    set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "RelWithDebInfo" "MinSizeRel")
+endif()
 
 set(BINARY_NAME hierarchical-model)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR})
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
 set(OpenGL_GL_PREFERENCE GLVND)
 
 find_package(OpenGL REQUIRED)
 find_package(GLUT REQUIRED)
-
-include_directories(src ${OPENGL_INCLUDE_DIRS} ${GLUT_INCLUDE_DIRS})
 
 add_executable(${BINARY_NAME}
     src/main.cpp
@@ -25,10 +30,29 @@ add_executable(${BINARY_NAME}
     src/utils.cpp
 )
 
-target_link_libraries(hierarchical-model ${OPENGL_LIBRARIES} ${GLUT_LIBRARIES})
+target_include_directories(${BINARY_NAME} PRIVATE
+    src
+)
+
+target_compile_options(${BINARY_NAME} PRIVATE
+    $<$<CXX_COMPILER_ID:MSVC>:/W4>
+    $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wdouble-promotion -Wnull-dereference>
+)
+
+target_link_libraries(${BINARY_NAME} PRIVATE
+    OpenGL::GL
+    OpenGL::GLU
+    GLUT::GLUT
+)
+
+include(CheckIPOSupported)
+check_ipo_supported(RESULT ipo_supported OUTPUT ipo_error)
+if(ipo_supported)
+    set_property(TARGET ${BINARY_NAME} PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
+endif()
 
 add_custom_target(run
-    COMMAND ./${BINARY_NAME}
-    DEPENDS hierarchical-model
+    COMMAND $<TARGET_FILE:${BINARY_NAME}>
+    DEPENDS ${BINARY_NAME}
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
 )

@@ -1,9 +1,11 @@
 #include "config.h"
-#include <GL/freeglut.h>
-#include <array>
-#include <map>
-#include <random>
-#include <vector>
+
+static constexpr std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT>
+createInitialModelviewMatrices() {
+  std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT> matrices{};
+  matrices.fill(IDENTITY_MATRIX_GLDOUBLE);
+  return matrices;
+}
 
 double targetBodyRotation = 0;
 double targetNeckRotation = 0;
@@ -15,25 +17,30 @@ double currentBodyRotationIncrement = 0;
 double currentNeckRotationIncrement = 0;
 double currentFrontLegRotationIncrement = 0;
 
-std::map<int, std::array<GLdouble, 16>> modelviewMatricesMap;
-;
-std::map<int, std::array<GLdouble, 16>> modelviewOldMatricesMap;
-;
+std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT> modelviewMatrices =
+    createInitialModelviewMatrices();
+std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT>
+    previousModelviewMatrices = createInitialModelviewMatrices();
 
 std::mt19937 globalRNG(std::random_device{}());
-std::uniform_real_distribution<float> positionDistribution(-250.0, 250.0);
-std::uniform_real_distribution<float> colorDistribution(0.0, 1.0);
-std::uniform_real_distribution<float> speedDistribution(
+std::uniform_real_distribution<double> positionDoubleDistribution(
+    -250.0, 250.0);
+std::uniform_real_distribution<GLfloat> globalNormalizedFloatDistribution(
+    0.0f, 1.0f);
+std::uniform_real_distribution<double> speedDoubleDistribution(
     MINIMUM_PARTICLE_SPEED, MAXIMUM_PARTICLE_SPEED);
 
-std::map<int, int> rightClickMenuIDsMap;
+std::array<int, QUESTION_ID_COUNT> rightClickMenuIDs;
 
-int currentQuestionID = INITIAL_PROJECT_QUESTION_ID;
+QuestionID currentQuestionID = INITIAL_PROJECT_QUESTION_ID;
 
-bool leftButtonHeldDown = false;
-bool zButtonHeldDown = false;
+bool leftMouseButtonHeldDown = false;
+bool zKeyHeldDown = false;
+bool leftShiftKeyHeldDown = false;
+bool rightShiftKeyHeldDown = false;
+bool leftCtrlKeyHeldDown = false;
+bool rightCtrlKeyHeldDown = false;
 int keyboardModifiers = 0;
-;
 
 bool collisionLossesEnabled = DEFAULT_COLLISION_ENERGY_LOSSES;
 bool windEnabled = DEFAULT_WIND;

@@ -13,21 +13,27 @@ void spawnParticleTimer(int value) {
       particles.size() < 10) {
     Particle p;
 
-    p.x = positionDistribution(globalRNG);
-    p.y = positionDistribution(globalRNG);
-    p.z = positionDistribution(globalRNG);
+    p.x = positionDoubleDistribution(globalRNG);
+    p.y = positionDoubleDistribution(globalRNG);
+    p.z = positionDoubleDistribution(globalRNG);
 
-    float speedX = speedDistribution(globalRNG);
-    float speedY = speedDistribution(globalRNG);
-    float speedZ = speedDistribution(globalRNG);
+    double speedX = speedDoubleDistribution(globalRNG);
+    double speedY = speedDoubleDistribution(globalRNG);
+    double speedZ = speedDoubleDistribution(globalRNG);
 
-    p.velocityX = (colorDistribution(globalRNG) > 0.5f) ? speedX : -speedX;
-    p.velocityY = (colorDistribution(globalRNG) > 0.5f) ? speedY : -speedY;
-    p.velocityZ = (colorDistribution(globalRNG) > 0.5f) ? speedZ : -speedZ;
+    p.velocityX = (globalNormalizedFloatDistribution(globalRNG) > 0.5f)
+                      ? speedX
+                      : -speedX;
+    p.velocityY = (globalNormalizedFloatDistribution(globalRNG) > 0.5f)
+                      ? speedY
+                      : -speedY;
+    p.velocityZ = (globalNormalizedFloatDistribution(globalRNG) > 0.5f)
+                      ? speedZ
+                      : -speedZ;
 
-    p.color[0] = colorDistribution(globalRNG);
-    p.color[1] = colorDistribution(globalRNG);
-    p.color[2] = colorDistribution(globalRNG);
+    p.color[0] = globalNormalizedFloatDistribution(globalRNG);
+    p.color[1] = globalNormalizedFloatDistribution(globalRNG);
+    p.color[2] = globalNormalizedFloatDistribution(globalRNG);
 
     particles.push_back(p);
 
@@ -43,6 +49,13 @@ void cleanup() {
   if (globalQuad != nullptr) {
     gluDeleteQuadric(globalQuad);
     globalQuad = nullptr;
+  }
+}
+
+static void menuStatus(int status, int, int) {
+  if (status == GLUT_MENU_IN_USE) {
+    clearInputState();
+    glutPostRedisplay();
   }
 }
 
@@ -66,33 +79,32 @@ void display() {
 
 void menuHandler(int menuOption) {
   switch (menuOption) {
-  case HIERARCHICAL_MODEL_MENU_OPTION_ID: {
+  case HIERARCHICAL_MODEL_MENU_OPTION: {
     currentQuestionID = HIERARCHICAL_MODEL_QUESTION_ID;
-    glutSetMenu(rightClickMenuIDsMap[currentQuestionID]);
+    glutSetMenu(rightClickMenuIDs[currentQuestionID]);
     glutAttachMenu(GLUT_RIGHT_BUTTON);
     std::string title = "Ιεραρχικό Μοντέλο";
     glutSetWindowTitle(title.c_str());
     break;
   }
-  case PARTICLE_SYSTEM_MENU_OPTION_ID: {
+  case PARTICLE_SYSTEM_MENU_OPTION: {
     currentQuestionID = PARTICLE_SYSTEM_QUESTION_ID;
-    glutSetMenu(rightClickMenuIDsMap[currentQuestionID]);
+    glutSetMenu(rightClickMenuIDs[currentQuestionID]);
     glutAttachMenu(GLUT_RIGHT_BUTTON);
     std::string title = "Σύστημα Σωματιδίων";
     glutSetWindowTitle(title.c_str());
     break;
   }
-  case RESET_CAMERA_MENU_OPTION_ID:
-    modelviewMatricesMap[currentQuestionID] = identityMatrixGLdouble;
-    modelviewOldMatricesMap[currentQuestionID] = identityMatrixGLdouble;
+  case RESET_CAMERA_MENU_OPTION:
+    resetCurrentCamera();
     break;
-  case TOGGLE_COLLISION_ENERGY_LOSSES_MENU_OPTION_ID:
+  case TOGGLE_COLLISION_ENERGY_LOSSES_MENU_OPTION:
     collisionLossesEnabled = !collisionLossesEnabled;
     break;
-  case TOGGLE_WIND_MENU_OPTION_ID:
+  case TOGGLE_WIND_MENU_OPTION:
     windEnabled = !windEnabled;
     break;
-  case RESET_MODEL_MENU_OPTION_ID:
+  case RESET_MODEL_MENU_OPTION:
     currentBodyRotation = 0;
     currentFrontLegRotation = 0;
     currentNeckRotation = 0;
@@ -100,10 +112,10 @@ void menuHandler(int menuOption) {
     targetFrontLegRotation = 0;
     targetNeckRotation = 0;
     break;
-  case CLEAR_ALL_PARTICLES_MENU_OPTION_ID:
+  case CLEAR_ALL_PARTICLES_MENU_OPTION:
     particles.clear();
     break;
-  case FRONT_LEG_UP_MENU_OPTION_ID:
+  case FRONT_LEG_UP_MENU_OPTION:
     if (targetFrontLegRotation < MAX_THIGH_ANGLE) {
       targetFrontLegRotation = std::min(
           targetFrontLegRotation + THIGH_ANGLE_INCREMENT, MAX_THIGH_ANGLE);
@@ -112,7 +124,7 @@ void menuHandler(int menuOption) {
           TICKS_PER_ANIMATION;
     }
     break;
-  case FRONT_LEG_DOWN_MENU_OPTION_ID:
+  case FRONT_LEG_DOWN_MENU_OPTION:
     if (targetFrontLegRotation > MIN_THIGH_ANGLE) {
       targetFrontLegRotation = std::max(
           targetFrontLegRotation - THIGH_ANGLE_INCREMENT, MIN_THIGH_ANGLE);
@@ -121,7 +133,7 @@ void menuHandler(int menuOption) {
           TICKS_PER_ANIMATION;
     }
     break;
-  case STAND_UP_MENU_OPTION_ID:
+  case STAND_UP_MENU_OPTION:
     if (targetBodyRotation < MAX_TORSO_ANGLE) {
       targetBodyRotation =
           std::min(targetBodyRotation + TORSO_ANGLE_INCREMENT, MAX_TORSO_ANGLE);
@@ -130,7 +142,7 @@ void menuHandler(int menuOption) {
           TICKS_PER_ANIMATION;
     }
     break;
-  case SIT_DOWN_MENU_OPTION_ID:
+  case SIT_DOWN_MENU_OPTION:
     if (targetBodyRotation > MIN_TORSO_ANGLE) {
       targetBodyRotation =
           std::max(targetBodyRotation - TORSO_ANGLE_INCREMENT, MIN_TORSO_ANGLE);
@@ -139,7 +151,7 @@ void menuHandler(int menuOption) {
           TICKS_PER_ANIMATION;
     }
     break;
-  case LOOK_UP_MENU_OPTION_ID:
+  case LOOK_UP_MENU_OPTION:
     if (targetNeckRotation < MAX_NECK_ANGLE) {
       targetNeckRotation =
           std::min(targetNeckRotation + NECK_ANGLE_INCREMENT, MAX_NECK_ANGLE);
@@ -148,7 +160,7 @@ void menuHandler(int menuOption) {
           TICKS_PER_ANIMATION;
     };
     break;
-  case LOOK_DOWN_MENU_OPTION_ID:
+  case LOOK_DOWN_MENU_OPTION:
     if (targetNeckRotation > MIN_NECK_ANGLE) {
       targetNeckRotation =
           std::max(targetNeckRotation - NECK_ANGLE_INCREMENT, MIN_NECK_ANGLE);
@@ -157,7 +169,7 @@ void menuHandler(int menuOption) {
           TICKS_PER_ANIMATION;
     }
     break;
-  case PRINT_TOOLTIP_TO_CONSOLE_MENU_OPTION_ID:
+  case PRINT_TOOLTIP_TO_CONSOLE_MENU_OPTION:
     std::cout << "Click one of the first 2 menu options to change the question "
                  "solution shown. The data of the other questions will be saved"
               << std::endl;
@@ -192,6 +204,9 @@ void menuHandler(int menuOption) {
                  "particles disappear"
               << std::endl;
     break;
+  default:
+    std::cerr << "Invalid menu option selected.\n";
+    break;
   }
   glutPostRedisplay();
 }
@@ -199,34 +214,33 @@ void menuHandler(int menuOption) {
 // Create all right-click menus and attach the default one
 void createMenus() {
   int hierarchicalModelMenuID = glutCreateMenu(menuHandler);
-  glutAddMenuEntry("Hierarchical Model", HIERARCHICAL_MODEL_MENU_OPTION_ID);
-  glutAddMenuEntry("Particle System", PARTICLE_SYSTEM_MENU_OPTION_ID);
-  glutAddMenuEntry("Front Leg Up", FRONT_LEG_UP_MENU_OPTION_ID);
-  glutAddMenuEntry("Front Leg Down", FRONT_LEG_DOWN_MENU_OPTION_ID);
-  glutAddMenuEntry("Stand Up", STAND_UP_MENU_OPTION_ID);
-  glutAddMenuEntry("Sit Down", SIT_DOWN_MENU_OPTION_ID);
-  glutAddMenuEntry("Look Up", LOOK_UP_MENU_OPTION_ID);
-  glutAddMenuEntry("Look Down", LOOK_DOWN_MENU_OPTION_ID);
-  glutAddMenuEntry("Reset Camera", RESET_CAMERA_MENU_OPTION_ID);
-  glutAddMenuEntry("Reset Model", RESET_MODEL_MENU_OPTION_ID);
-  glutAddMenuEntry("Print Toolip", PRINT_TOOLTIP_TO_CONSOLE_MENU_OPTION_ID);
+  glutAddMenuEntry("Hierarchical Model", HIERARCHICAL_MODEL_MENU_OPTION);
+  glutAddMenuEntry("Particle System", PARTICLE_SYSTEM_MENU_OPTION);
+  glutAddMenuEntry("Front Leg Up", FRONT_LEG_UP_MENU_OPTION);
+  glutAddMenuEntry("Front Leg Down", FRONT_LEG_DOWN_MENU_OPTION);
+  glutAddMenuEntry("Stand Up", STAND_UP_MENU_OPTION);
+  glutAddMenuEntry("Sit Down", SIT_DOWN_MENU_OPTION);
+  glutAddMenuEntry("Look Up", LOOK_UP_MENU_OPTION);
+  glutAddMenuEntry("Look Down", LOOK_DOWN_MENU_OPTION);
+  glutAddMenuEntry("Reset Camera", RESET_CAMERA_MENU_OPTION);
+  glutAddMenuEntry("Reset Model", RESET_MODEL_MENU_OPTION);
+  glutAddMenuEntry("Print Toolip", PRINT_TOOLTIP_TO_CONSOLE_MENU_OPTION);
 
-  rightClickMenuIDsMap[HIERARCHICAL_MODEL_QUESTION_ID] =
-      hierarchicalModelMenuID;
+  rightClickMenuIDs[HIERARCHICAL_MODEL_QUESTION_ID] = hierarchicalModelMenuID;
 
   int particleSystemMenuID = glutCreateMenu(menuHandler);
-  glutAddMenuEntry("Hierarchical Model", HIERARCHICAL_MODEL_MENU_OPTION_ID);
-  glutAddMenuEntry("Particle System", PARTICLE_SYSTEM_MENU_OPTION_ID);
-  glutAddMenuEntry("Reset Camera", RESET_CAMERA_MENU_OPTION_ID);
+  glutAddMenuEntry("Hierarchical Model", HIERARCHICAL_MODEL_MENU_OPTION);
+  glutAddMenuEntry("Particle System", PARTICLE_SYSTEM_MENU_OPTION);
+  glutAddMenuEntry("Reset Camera", RESET_CAMERA_MENU_OPTION);
   glutAddMenuEntry("Toggle Collision Energy Losses",
-      TOGGLE_COLLISION_ENERGY_LOSSES_MENU_OPTION_ID);
-  glutAddMenuEntry("Toggle Wind", TOGGLE_WIND_MENU_OPTION_ID);
-  glutAddMenuEntry("Clear All Particles", CLEAR_ALL_PARTICLES_MENU_OPTION_ID);
-  glutAddMenuEntry("Print Toolip", PRINT_TOOLTIP_TO_CONSOLE_MENU_OPTION_ID);
+      TOGGLE_COLLISION_ENERGY_LOSSES_MENU_OPTION);
+  glutAddMenuEntry("Toggle Wind", TOGGLE_WIND_MENU_OPTION);
+  glutAddMenuEntry("Clear All Particles", CLEAR_ALL_PARTICLES_MENU_OPTION);
+  glutAddMenuEntry("Print Toolip", PRINT_TOOLTIP_TO_CONSOLE_MENU_OPTION);
 
-  rightClickMenuIDsMap[PARTICLE_SYSTEM_QUESTION_ID] = particleSystemMenuID;
+  rightClickMenuIDs[PARTICLE_SYSTEM_QUESTION_ID] = particleSystemMenuID;
 
-  glutSetMenu(rightClickMenuIDsMap[currentQuestionID]);
+  glutSetMenu(rightClickMenuIDs[currentQuestionID]);
   glutAttachMenu(GLUT_RIGHT_BUTTON);
 }
 
@@ -279,12 +293,12 @@ int main(int argc, char **argv) {
   glutKeyboardUpFunc(keyboardUp);
   glutSpecialFunc(special);
   glutSpecialUpFunc(specialUp);
+  glutMenuStatusFunc(menuStatus);
   createMenus();
   glutTimerFunc(3000, spawnParticleTimer, 0);
 
   windowResized(INITIAL_WINDOW_WIDTH, INITIAL_WINDOW_HEIGHT);
 
-  initModelviewMatrices();
   initQuadric();
 
   glutCloseFunc(cleanup);

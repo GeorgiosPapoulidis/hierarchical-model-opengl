@@ -1,30 +1,41 @@
 #include "camera.h"
 #include "config.h"
+#include "utils.h"
 #include <GL/freeglut.h>
+#include <array>
 
-void moveCamera(float translationX, float translationY, float translationZ) {
-  glMatrixMode(GL_MODELVIEW);
-  glLoadIdentity();
-
-  glTranslatef(translationX, translationY, translationZ);
-
-  glMultMatrixd(modelviewMatricesMap[currentQuestionID].data());
-  glGetDoublev(
-      GL_MODELVIEW_MATRIX, modelviewMatricesMap[currentQuestionID].data());
-
-  glutPostRedisplay();
+void resetCurrentCamera() {
+  modelviewMatrices[currentQuestionID] = IDENTITY_MATRIX_GLDOUBLE;
+  previousModelviewMatrices[currentQuestionID] = IDENTITY_MATRIX_GLDOUBLE;
 }
 
-void rotateCamera(float angle, float aroundXNormalized, float aroundYNormalized,
-    float aroundZNormalized) {
+void moveCurrentCamera(
+    double translationX, double translationY, double translationZ) {
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
 
-  glRotatef(angle, aroundXNormalized, aroundYNormalized, aroundZNormalized);
+  glTranslated(translationX, translationY, translationZ);
 
-  glMultMatrixd(modelviewMatricesMap[currentQuestionID].data());
+  glMultMatrixd(modelviewMatrices[currentQuestionID].data());
   glGetDoublev(
-      GL_MODELVIEW_MATRIX, modelviewMatricesMap[currentQuestionID].data());
+      GL_MODELVIEW_MATRIX, modelviewMatrices[currentQuestionID].data());
+}
 
-  glutPostRedisplay();
+void rotateCurrentCamera(double angleDegrees, double rotationAxisX,
+    double rotationAxisY, double rotationAxisZ) {
+  glMatrixMode(GL_MODELVIEW);
+  glLoadIdentity();
+
+  glRotated(angleDegrees, rotationAxisX, rotationAxisY, rotationAxisZ);
+
+  glMultMatrixd(modelviewMatrices[currentQuestionID].data());
+  glGetDoublev(
+      GL_MODELVIEW_MATRIX, modelviewMatrices[currentQuestionID].data());
+}
+
+void updateCurrentCameraDragAnchor(int windowX, int windowY) {
+  previousMouseWindowX = windowX;
+  previousMouseWindowY = getViewport()[3] - windowY;
+  previousModelviewMatrices[currentQuestionID] =
+      modelviewMatrices[currentQuestionID];
 }

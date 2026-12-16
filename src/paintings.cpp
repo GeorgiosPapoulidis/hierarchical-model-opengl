@@ -8,7 +8,7 @@
 void hierarchicalModelPaint() {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   glMatrixMode(GL_MODELVIEW);
-  glLoadMatrixd(modelviewMatricesMap[currentQuestionID].data());
+  glLoadMatrixd(modelviewMatrices[currentQuestionID].data());
 
   bool shouldRepaint = false;
 
@@ -55,7 +55,7 @@ void hierarchicalModelPaint() {
 }
 
 void torsoPaint() {
-  glColor3fv(lightBrown1);
+  glColor3fv(LIGHT_BROWN_1.data());
   glRotatef(currentBodyRotation, 0.0, 0.0, 1.0);
   cylinderToTheRightPaint(TORSO_RADIUS, TORSO_LENGTH);
 
@@ -99,7 +99,7 @@ void torsoPaint() {
 }
 
 void neckPaint() {
-  glColor3fv(lightBrown2);
+  glColor3fv(LIGHT_BROWN_2.data());
   glRotatef(currentNeckRotation, 0.0, 0.0, 1.0);
   cylinderToTheRightPaint(NECK_RADIUS, NECK_LENGTH);
   glTranslatef((float)NECK_LENGTH - (HEAD_RADIUS / 2.0f), 0, 0);
@@ -109,19 +109,19 @@ void neckPaint() {
 }
 
 void headPaint() {
-  glColor3fv(lightBrown4);
+  glColor3fv(LIGHT_BROWN_4.data());
   gluSphere(globalQuad, HEAD_RADIUS, 32, 32);
 }
 
 void frontLeftThighPaint() {
-  glColor3fv(lightBrown2);
+  glColor3fv(LIGHT_BROWN_2.data());
   cylinderToTheRightPaint(THIGH_RADIUS, THIGH_LENGTH);
   glTranslatef(THIGH_LENGTH - THIGH_RADIUS / 2, 0, 0);
   frontLeftShinPaint();
 }
 
 void frontLeftShinPaint() {
-  glColor3fv(lightBrown3);
+  glColor3fv(LIGHT_BROWN_3.data());
   cylinderToTheRightPaint(SHIN_RADIUS, SHIN_LENGTH);
   glTranslatef(
       SHIN_LENGTH - FOOT_RADIUS, SHIN_RADIUS / 2 - (FOOT_RADIUS / 2), 0);
@@ -130,7 +130,7 @@ void frontLeftShinPaint() {
 }
 
 void frontRightThighPaint() {
-  glColor3fv(lightBrown2);
+  glColor3fv(LIGHT_BROWN_2.data());
   glRotatef(currentFrontLegRotation, 0.0, 0.0, 1.0);
   glRotatef(-currentFrontLegRotation, 0.0, 0.0, 1.0);
   cylinderToTheRightPaint(THIGH_RADIUS, THIGH_LENGTH);
@@ -139,7 +139,7 @@ void frontRightThighPaint() {
 }
 
 void frontRightShinPaint() {
-  glColor3fv(lightBrown3);
+  glColor3fv(LIGHT_BROWN_3.data());
   glRotatef(-currentFrontLegRotation, 0.0, 0.0, 1.0);
   cylinderToTheRightPaint(SHIN_RADIUS, SHIN_LENGTH);
   glTranslatef(
@@ -150,14 +150,14 @@ void frontRightShinPaint() {
 }
 
 void backThighPaint() {
-  glColor3fv(lightBrown2);
+  glColor3fv(LIGHT_BROWN_2.data());
   cylinderToTheRightPaint(THIGH_RADIUS, THIGH_LENGTH);
   glTranslatef(THIGH_LENGTH - THIGH_RADIUS / 2, 0, 0);
   backShinPaint();
 }
 
 void backShinPaint() {
-  glColor3fv(lightBrown3);
+  glColor3fv(LIGHT_BROWN_3.data());
   cylinderToTheRightPaint(SHIN_RADIUS, SHIN_LENGTH);
   glTranslatef(
       SHIN_LENGTH - FOOT_RADIUS, SHIN_RADIUS / 2 - (FOOT_RADIUS / 2), 0);
@@ -166,14 +166,14 @@ void backShinPaint() {
 }
 
 void footPaint() {
-  glColor3fv(lightBrown4);
+  glColor3fv(LIGHT_BROWN_4.data());
   cylinderToTheRightPaint(FOOT_RADIUS, FOOT_LENGTH);
 }
 
 void particleSystemPaint() {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   glMatrixMode(GL_MODELVIEW);
-  glLoadMatrixd(modelviewMatricesMap[currentQuestionID].data());
+  glLoadMatrixd(modelviewMatrices[currentQuestionID].data());
 
   glPushMatrix();
 
@@ -205,67 +205,67 @@ void particleSystemPaint() {
   glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
 
   for (auto &particle : particles) {
-    float windX = windEnabled ? 5.0f : 0.0f;
-    float windY = windEnabled ? 0.0f : 0.0f;
-    float windZ = windEnabled ? 3.0f : 0.0f;
+    double windX = windEnabled ? 5.0 : 0.0;
+    double windY = windEnabled ? 0.0 : 0.0;
+    double windZ = windEnabled ? 3.0 : 0.0;
 
-    float totalVx = particle.velocityX + windX;
-    if (particle.velocityX == 0.0f) {
-      if ((particle.x >= 250.0f - 3.0f && windX > 0.0f) ||
-          (particle.x <= -250.0f + 3.0f && windX < 0.0f)) {
-        totalVx = 0.0f;
+    double totalVx = particle.velocityX + windX;
+    if (particle.velocityX == 0.0) {
+      if ((particle.x >= 250.0 - 3.0 && windX > 0.0) ||
+          (particle.x <= -250.0 + 3.0 && windX < 0.0)) {
+        totalVx = 0.0;
       }
     }
 
-    float totalVy = particle.velocityY + windY;
-    if (particle.velocityY == 0.0f) {
-      if ((particle.y >= 250.0f - 3.0f && windY > 0.0f) ||
-          (particle.y <= -250.0f + 3.0f && windY < 0.0f)) {
-        totalVy = 0.0f;
+    double totalVy = particle.velocityY + windY;
+    if (particle.velocityY == 0.0) {
+      if ((particle.y >= 250.0 - 3.0 && windY > 0.0) ||
+          (particle.y <= -250.0 + 3.0 && windY < 0.0)) {
+        totalVy = 0.0;
       }
     }
 
-    float totalVz = particle.velocityZ + windZ;
-    if (particle.velocityZ == 0.0f) {
-      if ((particle.z >= 250.0f - 3.0f && windZ > 0.0f) ||
-          (particle.z <= -250.0f + 3.0f && windZ < 0.0f)) {
-        totalVz = 0.0f;
+    double totalVz = particle.velocityZ + windZ;
+    if (particle.velocityZ == 0.0) {
+      if ((particle.z >= 250.0 - 3.0 && windZ > 0.0) ||
+          (particle.z <= -250.0 + 3.0 && windZ < 0.0)) {
+        totalVz = 0.0;
       }
     }
 
-    float oldX = particle.x;
-    float oldY = particle.y;
-    float oldZ = particle.z;
+    double oldX = particle.x;
+    double oldY = particle.y;
+    double oldZ = particle.z;
 
     particle.x += totalVx;
     particle.y += totalVy;
     particle.z += totalVz;
 
-    double energyKept = (collisionLossesEnabled) ? 0.8d : 1.0d;
+    double energyKept = (collisionLossesEnabled) ? 0.8 : 1.0;
 
     // --- ΑΞΟΝΑΣ X ---
-    if (totalVx > 0.0f && particle.x > 250.0f - 3.0f) {
-      float wallX = 250.0f - 3.0f;
-      float collisionTimeFraction = (wallX - oldX) / totalVx;
+    if (totalVx > 0.0 && particle.x > 250.0 - 3.0) {
+      double wallX = 250.0 - 3.0;
+      double collisionTimeFraction = (wallX - oldX) / totalVx;
 
       // Υπολογισμός εσωτερικής ταχύτητας ώστε η συνολική επιστροφή να είναι
       // σωστή
       particle.velocityX = (-totalVx * energyKept) - windX;
 
-      float timeRemaining = 1.0f - collisionTimeFraction;
-      float newTotalVx = particle.velocityX + windX;
+      double timeRemaining = 1.0 - collisionTimeFraction;
+      double newTotalVx = particle.velocityX + windX;
 
       particle.x = wallX + (newTotalVx * timeRemaining);
       if (particle.x > wallX)
         particle.x = wallX;
-    } else if (totalVx < 0.0f && particle.x < -250.0f + 3.0f) {
-      float wallX = -250.0f + 3.0f;
-      float collisionTimeFraction = (wallX - oldX) / totalVx;
+    } else if (totalVx < 0.0 && particle.x < -250.0 + 3.0) {
+      double wallX = -250.0 + 3.0;
+      double collisionTimeFraction = (wallX - oldX) / totalVx;
 
       particle.velocityX = (-totalVx * energyKept) - windX;
 
-      float timeRemaining = 1.0f - collisionTimeFraction;
-      float newTotalVx = particle.velocityX + windX;
+      double timeRemaining = 1.0 - collisionTimeFraction;
+      double newTotalVx = particle.velocityX + windX;
 
       particle.x = wallX + (newTotalVx * timeRemaining);
       if (particle.x < wallX)
@@ -273,26 +273,26 @@ void particleSystemPaint() {
     }
 
     // --- ΑΞΟΝΑΣ Y ---
-    if (totalVy > 0.0f && particle.y > 250.0f - 3.0f) {
-      float wallY = 250.0f - 3.0f;
-      float collisionTimeFraction = (wallY - oldY) / totalVy;
+    if (totalVy > 0.0 && particle.y > 250.0 - 3.0) {
+      double wallY = 250.0 - 3.0;
+      double collisionTimeFraction = (wallY - oldY) / totalVy;
 
       particle.velocityY = (-totalVy * energyKept) - windY;
 
-      float timeRemaining = 1.0f - collisionTimeFraction;
-      float newTotalVy = particle.velocityY + windY;
+      double timeRemaining = 1.0 - collisionTimeFraction;
+      double newTotalVy = particle.velocityY + windY;
 
       particle.y = wallY + (newTotalVy * timeRemaining);
       if (particle.y > wallY)
         particle.y = wallY;
-    } else if (totalVy < 0.0f && particle.y < -250.0f + 3.0f) {
-      float wallY = -250.0f + 3.0f;
-      float collisionTimeFraction = (wallY - oldY) / totalVy;
+    } else if (totalVy < 0.0 && particle.y < -250.0 + 3.0) {
+      double wallY = -250.0 + 3.0;
+      double collisionTimeFraction = (wallY - oldY) / totalVy;
 
       particle.velocityY = (-totalVy * energyKept) - windY;
 
-      float timeRemaining = 1.0f - collisionTimeFraction;
-      float newTotalVy = particle.velocityY + windY;
+      double timeRemaining = 1.0 - collisionTimeFraction;
+      double newTotalVy = particle.velocityY + windY;
 
       particle.y = wallY + (newTotalVy * timeRemaining);
       if (particle.y < wallY)
@@ -300,26 +300,26 @@ void particleSystemPaint() {
     }
 
     // --- ΑΞΟΝΑΣ Z ---
-    if (totalVz > 0.0f && particle.z > 250.0f - 3.0f) {
-      float wallZ = 250.0f - 3.0f;
-      float collisionTimeFraction = (wallZ - oldZ) / totalVz;
+    if (totalVz > 0.0 && particle.z > 250.0 - 3.0) {
+      double wallZ = 250.0 - 3.0;
+      double collisionTimeFraction = (wallZ - oldZ) / totalVz;
 
       particle.velocityZ = (-totalVz * energyKept) - windZ;
 
-      float timeRemaining = 1.0f - collisionTimeFraction;
-      float newTotalVz = particle.velocityZ + windZ;
+      double timeRemaining = 1.0 - collisionTimeFraction;
+      double newTotalVz = particle.velocityZ + windZ;
 
       particle.z = wallZ + (newTotalVz * timeRemaining);
       if (particle.z > wallZ)
         particle.z = wallZ;
-    } else if (totalVz < 0.0f && particle.z < -250.0f + 3.0f) {
-      float wallZ = -250.0f + 3.0f;
-      float collisionTimeFraction = (wallZ - oldZ) / totalVz;
+    } else if (totalVz < 0.0 && particle.z < -250.0 + 3.0) {
+      double wallZ = -250.0 + 3.0;
+      double collisionTimeFraction = (wallZ - oldZ) / totalVz;
 
       particle.velocityZ = (-totalVz * energyKept) - windZ;
 
-      float timeRemaining = 1.0f - collisionTimeFraction;
-      float newTotalVz = particle.velocityZ + windZ;
+      double timeRemaining = 1.0 - collisionTimeFraction;
+      double newTotalVz = particle.velocityZ + windZ;
 
       particle.z = wallZ + (newTotalVz * timeRemaining);
       if (particle.z < wallZ)
@@ -327,9 +327,9 @@ void particleSystemPaint() {
     }
 
     glPushMatrix();
-    glTranslatef(particle.x, particle.y, particle.z);
-    glColor3fv(particle.color);
-    glutSolidSphere(3.0f, 8, 8);
+    glTranslated(particle.x, particle.y, particle.z);
+    glColor3fv(particle.color.data());
+    glutSolidSphere(3.0, 8, 8);
     glPopMatrix();
   }
 

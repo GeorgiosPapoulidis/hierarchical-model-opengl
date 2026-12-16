@@ -1,37 +1,45 @@
 #pragma once
 #include <GL/freeglut.h>
 #include <array>
-#include <map>
+#include <cstddef>
 #include <random>
 #include <vector>
 
-inline constexpr unsigned int HIERARCHICAL_MODEL_QUESTION_ID = 0;
-inline constexpr unsigned int PARTICLE_SYSTEM_QUESTION_ID = 1;
-inline constexpr unsigned int INITIAL_PROJECT_QUESTION_ID =
+enum QuestionID : int {
+  HIERARCHICAL_MODEL_QUESTION_ID = 0,
+  PARTICLE_SYSTEM_QUESTION_ID,
+  QUESTION_ID_COUNT
+};
+inline constexpr QuestionID INITIAL_PROJECT_QUESTION_ID =
     HIERARCHICAL_MODEL_QUESTION_ID;
-inline constexpr unsigned int allQuestionIDs[] = {
-    HIERARCHICAL_MODEL_QUESTION_ID, PARTICLE_SYSTEM_QUESTION_ID};
+static_assert(INITIAL_PROJECT_QUESTION_ID >= 0 &&
+                  INITIAL_PROJECT_QUESTION_ID < QUESTION_ID_COUNT,
+    "Initial project question ID must be a valid QuestionID.");
 
-inline constexpr unsigned int INITIAL_WINDOW_WIDTH = 1200;
-inline constexpr unsigned int INITIAL_WINDOW_HEIGHT = 800;
+enum MenuOption : int {
+  HIERARCHICAL_MODEL_MENU_OPTION = HIERARCHICAL_MODEL_QUESTION_ID,
+  PARTICLE_SYSTEM_MENU_OPTION = PARTICLE_SYSTEM_QUESTION_ID,
+  TOGGLE_COLLISION_ENERGY_LOSSES_MENU_OPTION = QUESTION_ID_COUNT,
+  TOGGLE_WIND_MENU_OPTION,
+  RESET_MODEL_MENU_OPTION,
+  RESET_CAMERA_MENU_OPTION,
+  CLEAR_ALL_PARTICLES_MENU_OPTION,
+  FRONT_LEG_UP_MENU_OPTION,
+  FRONT_LEG_DOWN_MENU_OPTION,
+  STAND_UP_MENU_OPTION,
+  SIT_DOWN_MENU_OPTION,
+  LOOK_UP_MENU_OPTION,
+  LOOK_DOWN_MENU_OPTION,
+  PRINT_TOOLTIP_TO_CONSOLE_MENU_OPTION
+};
+
+inline constexpr int INITIAL_WINDOW_WIDTH = 1200;
+inline constexpr int INITIAL_WINDOW_HEIGHT = 800;
+static_assert(INITIAL_WINDOW_WIDTH > 0 && INITIAL_WINDOW_HEIGHT > 0,
+    "Initial window dimensions must be > 0.");
 
 inline constexpr bool DEFAULT_COLLISION_ENERGY_LOSSES = false;
 inline constexpr bool DEFAULT_WIND = false;
-
-inline constexpr unsigned int HIERARCHICAL_MODEL_MENU_OPTION_ID = 0;
-inline constexpr unsigned int PARTICLE_SYSTEM_MENU_OPTION_ID = 1;
-inline constexpr unsigned int TOGGLE_COLLISION_ENERGY_LOSSES_MENU_OPTION_ID = 3;
-inline constexpr unsigned int TOGGLE_WIND_MENU_OPTION_ID = 4;
-inline constexpr unsigned int RESET_MODEL_MENU_OPTION_ID = 5;
-inline constexpr unsigned int RESET_CAMERA_MENU_OPTION_ID = 6;
-inline constexpr unsigned int CLEAR_ALL_PARTICLES_MENU_OPTION_ID = 7;
-inline constexpr unsigned int FRONT_LEG_UP_MENU_OPTION_ID = 8;
-inline constexpr unsigned int FRONT_LEG_DOWN_MENU_OPTION_ID = 9;
-inline constexpr unsigned int STAND_UP_MENU_OPTION_ID = 10;
-inline constexpr unsigned int SIT_DOWN_MENU_OPTION_ID = 11;
-inline constexpr unsigned int LOOK_UP_MENU_OPTION_ID = 12;
-inline constexpr unsigned int LOOK_DOWN_MENU_OPTION_ID = 13;
-inline constexpr unsigned int PRINT_TOOLTIP_TO_CONSOLE_MENU_OPTION_ID = 14;
 
 inline constexpr double MAX_TORSO_ANGLE = 65.0;
 inline constexpr double MIN_TORSO_ANGLE = 0.0;
@@ -57,6 +65,60 @@ inline constexpr double NECK_RADIUS = 20;
 inline constexpr double NECK_LENGTH = 180 + (double)NECK_RADIUS / 2;
 inline constexpr double HEAD_RADIUS = 60;
 
+inline constexpr double X_AXIS_MOVEMENT_INCREMENT = 10.0;
+inline constexpr double Y_AXIS_MOVEMENT_INCREMENT = 10.0;
+inline constexpr double Z_AXIS_MOVEMENT_INCREMENT = 10.0;
+
+inline constexpr double X_AXIS_ROTATION_INCREMENT_DEGREES = 10.0;
+inline constexpr double Y_AXIS_ROTATION_INCREMENT_DEGREES = 10.0;
+inline constexpr double Z_AXIS_ROTATION_INCREMENT_DEGREES = 10.0;
+static_assert(X_AXIS_MOVEMENT_INCREMENT > 0.0 &&
+                  Y_AXIS_MOVEMENT_INCREMENT > 0.0 &&
+                  Z_AXIS_MOVEMENT_INCREMENT > 0.0 &&
+                  X_AXIS_ROTATION_INCREMENT_DEGREES > 0.0 &&
+                  Y_AXIS_ROTATION_INCREMENT_DEGREES > 0.0 &&
+                  Z_AXIS_ROTATION_INCREMENT_DEGREES > 0.0,
+    "All axis movement and rotation increments must be > 0.");
+
+inline constexpr double MOUSE_DRAG_SENSITIVITY = 5.0;
+static_assert(
+    MOUSE_DRAG_SENSITIVITY > 0.0, "Mouse drag sensitivity must be > 0.");
+inline constexpr double MOUSE_CIRCULAR_ROTATION_MINIMUM_RADIUS_SQUARED = 1.0;
+static_assert(MOUSE_CIRCULAR_ROTATION_MINIMUM_RADIUS_SQUARED > 0.0,
+    "Circular rotation minimum radius squared must be > 0.");
+
+inline constexpr double MINIMUM_PARTICLE_SPEED = 1;
+inline constexpr double MAXIMUM_PARTICLE_SPEED = 10;
+
+inline constexpr std::array<GLfloat, 3> LIGHT_BROWN_1 = {0.87f, 0.72f, 0.53f};
+inline constexpr std::array<GLfloat, 3> LIGHT_BROWN_2 = {0.78f, 0.65f, 0.47f};
+inline constexpr std::array<GLfloat, 3> LIGHT_BROWN_3 = {0.70f, 0.58f, 0.41f};
+inline constexpr std::array<GLfloat, 3> LIGHT_BROWN_4 = {0.62f, 0.52f, 0.36f};
+template <std::size_t ChannelCount>
+constexpr bool areColorChannelsInUnitRange(
+    const std::array<GLfloat, ChannelCount> &color) {
+  for (GLfloat channel : color) {
+    if (channel < 0.0f || channel > 1.0f) {
+      return false;
+    }
+  }
+  return true;
+}
+static_assert(areColorChannelsInUnitRange(LIGHT_BROWN_1) &&
+                  areColorChannelsInUnitRange(LIGHT_BROWN_2) &&
+                  areColorChannelsInUnitRange(LIGHT_BROWN_3) &&
+                  areColorChannelsInUnitRange(LIGHT_BROWN_4),
+    "All color channels must be in [0.0, 1.0].");
+
+// clang-format off
+inline constexpr std::array<GLdouble, 16> IDENTITY_MATRIX_GLDOUBLE = {
+  1.0, 0.0, 0.0, 0.0,
+  0.0, 1.0, 0.0, 0.0,
+  0.0, 0.0, 1.0, 0.0,
+  0.0, 0.0, 0.0, 1.0
+};
+// clang-format on
+
 extern double targetBodyRotation;
 extern double targetNeckRotation;
 extern double targetFrontLegRotation;
@@ -67,33 +129,27 @@ extern double currentBodyRotationIncrement;
 extern double currentNeckRotationIncrement;
 extern double currentFrontLegRotationIncrement;
 
-inline constexpr double X_AXIS_MOVEMENT_INCREMENT = 10;
-inline constexpr double Y_AXIS_MOVEMENT_INCREMENT = 10;
-inline constexpr double Z_AXIS_MOVEMENT_INCREMENT = 10;
-
-inline constexpr double X_AXIS_ROTATION_INCREMENT = 10;
-inline constexpr double Y_AXIS_ROTATION_INCREMENT = 10;
-inline constexpr double Z_AXIS_ROTATION_INCREMENT = 10;
-
-inline constexpr double MOUSE_DRAG_SENSITIVITY = 5;
-
-inline constexpr double MINIMUM_PARTICLE_SPEED = 1;
-inline constexpr double MAXIMUM_PARTICLE_SPEED = 10;
-
-extern std::map<int, std::array<GLdouble, 16>> modelviewMatricesMap;
-extern std::map<int, std::array<GLdouble, 16>> modelviewOldMatricesMap;
+extern std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT>
+    modelviewMatrices;
+extern std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT>
+    previousModelviewMatrices;
 
 extern std::mt19937 globalRNG;
-extern std::uniform_real_distribution<float> positionDistribution;
-extern std::uniform_real_distribution<float> colorDistribution;
-extern std::uniform_real_distribution<float> speedDistribution;
+extern std::uniform_real_distribution<double> positionDoubleDistribution;
+extern std::uniform_real_distribution<GLfloat>
+    globalNormalizedFloatDistribution;
+extern std::uniform_real_distribution<double> speedDoubleDistribution;
 
-extern std::map<int, int> rightClickMenuIDsMap;
+extern std::array<int, QUESTION_ID_COUNT> rightClickMenuIDs;
 
-extern int currentQuestionID;
+extern QuestionID currentQuestionID;
 
-extern bool leftButtonHeldDown;
-extern bool zButtonHeldDown;
+extern bool leftMouseButtonHeldDown;
+extern bool zKeyHeldDown;
+extern bool leftShiftKeyHeldDown;
+extern bool rightShiftKeyHeldDown;
+extern bool leftCtrlKeyHeldDown;
+extern bool rightCtrlKeyHeldDown;
 extern int keyboardModifiers;
 
 extern bool collisionLossesEnabled;
@@ -102,32 +158,11 @@ extern bool windEnabled;
 extern int previousMouseWindowX;
 extern int previousMouseWindowY;
 
-inline constexpr GLfloat lightBrown1[3] = {0.87f, 0.72f, 0.53f};
-inline constexpr GLfloat lightBrown2[3] = {0.78f, 0.65f, 0.47f};
-inline constexpr GLfloat lightBrown3[3] = {0.70f, 0.58f, 0.41f};
-inline constexpr GLfloat lightBrown4[3] = {0.62f, 0.52f, 0.36f};
-
 extern GLUquadric *globalQuad;
 
 struct Particle {
-  float x, y, z;
-  float velocityX, velocityY, velocityZ;
-  GLfloat color[3];
+  double x, y, z;
+  double velocityX, velocityY, velocityZ;
+  std::array<GLfloat, 3> color;
 };
 extern std::vector<Particle> particles;
-
-// clang-format off
-inline constexpr std::array<GLfloat, 16> identityMatrixGLfloat = {
-	1.0, 0.0, 0.0, 0.0,
-	0.0, 1.0, 0.0, 0.0,
-	0.0, 0.0, 1.0, 0.0,
-	0.0, 0.0, 0.0, 1.0
-};;
-
-inline constexpr std::array<GLdouble, 16> identityMatrixGLdouble = {
-	1.0, 0.0, 0.0, 0.0,
-	0.0, 1.0, 0.0, 0.0,
-	0.0, 0.0, 1.0, 0.0,
-	0.0, 0.0, 0.0, 1.0
-};
-// clang-format on

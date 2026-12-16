@@ -1,20 +1,141 @@
 #include "mouse.h"
 #include "camera.h"
 #include "config.h"
-#include "curveCalculations.h"
+#include "keyboard.h"
 #include "utils.h"
 #include <GL/freeglut.h>
+#include <array>
+#include <cmath>
+#include <numbers>
 
-void mouseWheel(int wheel, int direction, int windowX, int windowY) {
+void mouse(int button, int state, int windowX, int windowY) {
+  syncKeyboardModifiers();
+
+  // Don't handle other mouse events besides left click
+  if (button != GLUT_LEFT_BUTTON) {
+    return;
+  }
+
+  // Prepare data for movement and rotations
+  updateCurrentCameraDragAnchor(windowX, windowY);
+  leftMouseButtonHeldDown = (state == GLUT_DOWN);
+}
+
+// Triggered on every mouse movement
+void motion(int windowX, int windowY) {
+  // Ignore mouse movement with no left click pressed
+  if (!leftMouseButtonHeldDown) {
+    return;
+  }
+
+  const std::array<GLint, 4> viewport = getViewport();
+  windowY = viewport[3] - windowY;
+
+  // Handle Translations with mouse
+  if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) ==
+      GLUT_ACTIVE_SHIFT) {
+    modelviewMatrices[currentQuestionID] =
+        previousModelviewMatrices[currentQuestionID];
+
+    if (zKeyHeldDown) {
+      double zTranslation = windowY - previousMouseWindowY;
+      moveCurrentCamera(0.0, 0.0, zTranslation);
+    } else {
+      double xTranslation = windowX - previousMouseWindowX;
+      double yTranslation = windowY - previousMouseWindowY;
+      moveCurrentCamera(xTranslation, yTranslation, 0.0);
+    }
+    glutPostRedisplay();
+    return;
+  }
+
+  // Handle Rotations with mouse
+  if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) ==
+      GLUT_ACTIVE_CTRL) {
+    if (zKeyHeldDown) {
+      double screenCenterX = viewport[2] * 0.5;
+      double screenCenterY = viewport[3] * 0.5;
+
+      double previousOffsetFromCenterX = previousMouseWindowX - screenCenterX;
+      double previousOffsetFromCenterY = previousMouseWindowY - screenCenterY;
+
+      double currentOffsetFromCenterX = windowX - screenCenterX;
+      double currentOffsetFromCenterY = windowY - screenCenterY;
+
+      if ((currentOffsetFromCenterX * currentOffsetFromCenterX +
+              currentOffsetFromCenterY * currentOffsetFromCenterY) <
+          MOUSE_CIRCULAR_ROTATION_MINIMUM_RADIUS_SQUARED) {
+        return;
+      }
+
+      if ((previousOffsetFromCenterX * previousOffsetFromCenterX +
+              previousOffsetFromCenterY * previousOffsetFromCenterY) <
+          MOUSE_CIRCULAR_ROTATION_MINIMUM_RADIUS_SQUARED) {
+        previousMouseWindowX = windowX;
+        previousMouseWindowY = windowY;
+        return;
+      }
+
+      modelviewMatrices[currentQuestionID] =
+          previousModelviewMatrices[currentQuestionID];
+
+      double startingAngleRadians =
+          std::atan2(previousOffsetFromCenterY, previousOffsetFromCenterX);
+      double finalAngleRadians =
+          std::atan2(currentOffsetFromCenterY, currentOffsetFromCenterX);
+
+      double angleDifferenceRadians = finalAngleRadians - startingAngleRadians;
+
+      // Normalize angle to [-pi, pi]
+      if (angleDifferenceRadians > std::numbers::pi) {
+        angleDifferenceRadians -= 2.0 * std::numbers::pi;
+      }
+      if (angleDifferenceRadians < -std::numbers::pi) {
+        angleDifferenceRadians += 2.0 * std::numbers::pi;
+      }
+
+      double angleDifferenceDegrees =
+          angleDifferenceRadians * (180.0 / std::numbers::pi);
+
+      rotateCurrentCamera(angleDifferenceDegrees, 0.0, 0.0, 1.0);
+      glutPostRedisplay();
+    } else {
+      modelviewMatrices[currentQuestionID] =
+          previousModelviewMatrices[currentQuestionID];
+
+      double dragDeltaX = windowX - previousMouseWindowX;
+      double dragDeltaY = windowY - previousMouseWindowY;
+
+      double dragDistance =
+          std::sqrt(dragDeltaX * dragDeltaX + dragDeltaY * dragDeltaY);
+
+      if (dragDistance > 0.0) {
+        double rotationAxisX = -dragDeltaY / dragDistance;
+        double rotationAxisY = dragDeltaX / dragDistance;
+
+        double rotationAngleDegrees = dragDistance / MOUSE_DRAG_SENSITIVITY;
+
+        rotateCurrentCamera(
+            rotationAngleDegrees, rotationAxisX, rotationAxisY, 0.0);
+      }
+      glutPostRedisplay();
+    }
+    return;
+  }
+}
+
+void mouseWheel(int, int direction, int windowX, int windowY) {
+  syncKeyboardModifiers();
+
   // Handle Z axis Translations with mouse wheel
   if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) ==
       GLUT_ACTIVE_SHIFT) {
     if (direction > 0) {
-      moveCamera(0.0f, 0.0f, -Z_AXIS_MOVEMENT_INCREMENT);
+      moveCurrentCamera(0.0, 0.0, -Z_AXIS_MOVEMENT_INCREMENT);
     } else {
-      moveCamera(0.0f, 0.0f, Z_AXIS_MOVEMENT_INCREMENT);
+      moveCurrentCamera(0.0, 0.0, Z_AXIS_MOVEMENT_INCREMENT);
     }
-
+    updateCurrentCameraDragAnchor(windowX, windowY);
     glutPostRedisplay();
     return;
   }
@@ -23,113 +144,11 @@ void mouseWheel(int wheel, int direction, int windowX, int windowY) {
   if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) ==
       GLUT_ACTIVE_CTRL) {
     if (direction > 0) {
-      rotateCamera(Z_AXIS_ROTATION_INCREMENT, 0.0f, 0.0f, 1.0f);
+      rotateCurrentCamera(Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0, 0.0, 1.0);
     } else {
-      rotateCamera(-Z_AXIS_ROTATION_INCREMENT, 0.0f, 0.0f, 1.0f);
+      rotateCurrentCamera(-Z_AXIS_ROTATION_INCREMENT_DEGREES, 0.0, 0.0, 1.0);
     }
-
-    glutPostRedisplay();
-    return;
-  }
-}
-
-void mouse(int button, int state, int windowX, int windowY) {
-  // Dont handle other mouse events besides left click
-  if (button != GLUT_LEFT_BUTTON) {
-    return;
-  }
-
-  // Modifiers are handled by motion func
-  if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) ==
-      (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) {
-    return;
-  }
-
-  // Prepare data for movement and rotations
-  windowY = getViewport()[3] - windowY;
-  previousMouseWindowX = windowX;
-  previousMouseWindowY = windowY;
-  modelviewOldMatricesMap[currentQuestionID] =
-      modelviewMatricesMap[currentQuestionID];
-  leftButtonHeldDown = (state == GLUT_DOWN);
-}
-
-// Triggered on every mouse movement
-void motion(int windowX, int windowY) {
-  // Ignore mouse movement with no left click pressed
-  if (!leftButtonHeldDown) {
-    return;
-  }
-
-  windowY = getViewport()[3] - windowY;
-
-  // Handle Translations with mouse
-  if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) ==
-      GLUT_ACTIVE_SHIFT) {
-    glMatrixMode(GL_MODELVIEW);
-    modelviewMatricesMap[currentQuestionID] =
-        modelviewOldMatricesMap[currentQuestionID];
-
-    if (zButtonHeldDown) {
-      double zTranslation = windowY - previousMouseWindowY;
-      moveCamera(0.0f, 0.0f, zTranslation);
-    } else {
-      double xTranslation = windowX - previousMouseWindowX;
-      double yTranslation = windowY - previousMouseWindowY;
-      moveCamera(xTranslation, yTranslation, 0.0f);
-    }
-
-    glutPostRedisplay();
-    return;
-  }
-
-  // Handle Rotations with mouse
-  if ((keyboardModifiers & (GLUT_ACTIVE_SHIFT | GLUT_ACTIVE_CTRL)) ==
-      GLUT_ACTIVE_CTRL) {
-    glMatrixMode(GL_MODELVIEW);
-    modelviewMatricesMap[currentQuestionID] =
-        modelviewOldMatricesMap[currentQuestionID];
-
-    if (zButtonHeldDown) {
-      double screenCenterX = getViewport()[2] * 0.5;
-      double screenCenterY = getViewport()[3] * 0.5;
-
-      double v1x = previousMouseWindowX - screenCenterX;
-      double v1y = previousMouseWindowY - screenCenterY;
-
-      double v2x = windowX - screenCenterX;
-      double v2y = windowY - screenCenterY;
-
-      double startingAngleRadians = std::atan2(v1y, v1x);
-      double finalAngleRadians = std::atan2(v2y, v2x);
-
-      double angleDifferenceRadians = finalAngleRadians - startingAngleRadians;
-
-      // Normalize angle to [-pi, pi]
-      if (angleDifferenceRadians > M_PI)
-        angleDifferenceRadians -= 2.0 * M_PI;
-      if (angleDifferenceRadians < -M_PI)
-        angleDifferenceRadians += 2.0 * M_PI;
-
-      double angleDifferenceDegrees = angleDifferenceRadians * (180.0 / M_PI);
-
-      rotateCamera(angleDifferenceDegrees, 0.0f, 0.0f, 1.0f);
-    } else {
-      double dx = windowX - previousMouseWindowX;
-      double dy = windowY - previousMouseWindowY;
-
-      double length = std::sqrt(dx * dx + dy * dy);
-
-      if (length > 0.0) {
-        double axisX = -dy / length;
-        double axisY = dx / length;
-
-        double angle = length / MOUSE_DRAG_SENSITIVITY;
-
-        rotateCamera(angle, axisX, axisY, 0.0f);
-      }
-    }
-
+    updateCurrentCameraDragAnchor(windowX, windowY);
     glutPostRedisplay();
     return;
   }
