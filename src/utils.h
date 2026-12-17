@@ -16,3 +16,5 @@ void clearInputState();
 void initQuadric();
 
 bool spawnParticleForQuestion(QuestionID particleQuestionID);
+
+void spawnParticleTimer(int questionID);

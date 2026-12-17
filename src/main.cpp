@@ -8,17 +8,6 @@
 #include <algorithm>
 #include <iostream>
 
-static void spawnParticleTimer(int questionID) {
-  if (spawnParticleForQuestion(static_cast<QuestionID>(questionID))) {
-    glutPostRedisplay();
-  }
-
-  // The timer keeps re-arming periodically in the background,
-  // but it only spawns particles when the active question ID matches
-  glutTimerFunc(
-      PARTICLE_SPAWN_INTERVAL_MILLISECONDS, spawnParticleTimer, questionID);
-}
-
 static void menuStatus(int status, int, int) {
   if (status == GLUT_MENU_IN_USE) {
     clearInputState();
@@ -29,10 +18,10 @@ static void menuStatus(int status, int, int) {
 static void display() {
   switch (currentQuestionID) {
   case HIERARCHICAL_MODEL_QUESTION_ID:
-    hierarchicalModelPaint();
+    hierarchicalModelPaint(modelviewMatrices[currentQuestionID]);
     break;
   case PARTICLE_SYSTEM_QUESTION_ID:
-    particleSystemPaint();
+    particleSystemPaint(modelviewMatrices[currentQuestionID]);
     break;
   default:
     std::cerr << "Invalid question ID for display.\n";
@@ -68,6 +57,13 @@ static void menuHandler(int menuOption) {
     glutPostRedisplay();
     break;
   case TOGGLE_WIND_MENU_OPTION:
+    if (windEnabled) {
+      for (Particle &particle : particles) {
+        particle.velocityX += WIND_VELOCITY_X;
+        particle.velocityY += WIND_VELOCITY_Y;
+        particle.velocityZ += WIND_VELOCITY_Z;
+      }
+    }
     windEnabled = !windEnabled;
     glutPostRedisplay();
     break;

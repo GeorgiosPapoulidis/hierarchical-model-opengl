@@ -1,5 +1,8 @@
 #pragma once
 
-void cylinderUpwardsPaint(float radius, float height);
+void cylinderUpwardsPaint(double radius, double height);
 
-void cylinderToTheRightPaint(float radius, float height);
+void cylinderToTheRightPaint(double radius, double height);
+
+void updateParticleAxisWithCollision(double &position, double &velocity,
+    double windVelocity, double collisionBound, double energyKept);

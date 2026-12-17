@@ -114,6 +114,26 @@ static_assert(PARTICLE_SPAWN_INTERVAL_MILLISECONDS > 0,
 inline constexpr double PARTICLE_SPAWN_BOX_HALF_EXTENT = 250.0;
 static_assert(PARTICLE_SPAWN_BOX_HALF_EXTENT > 0.0,
     "Particle spawn box half-extent must be > 0.");
+inline constexpr double PARTICLE_RADIUS = 3.0;
+static_assert(
+    PARTICLE_RADIUS > 0.0 && PARTICLE_RADIUS < PARTICLE_SPAWN_BOX_HALF_EXTENT,
+    "Particle radius must be in (0, PARTICLE_SPAWN_BOX_HALF_EXTENT).");
+inline constexpr double PARTICLE_COLLISION_BOUND =
+    PARTICLE_SPAWN_BOX_HALF_EXTENT - PARTICLE_RADIUS;
+inline constexpr double WIND_VELOCITY_X = 5.0;
+inline constexpr double WIND_VELOCITY_Y = 0.0;
+inline constexpr double WIND_VELOCITY_Z = 3.0;
+inline constexpr double COLLISION_ENERGY_KEPT_WITH_LOSSES = 0.8;
+inline constexpr double COLLISION_ENERGY_KEPT_ELASTIC = 1.0;
+static_assert(COLLISION_ENERGY_KEPT_WITH_LOSSES > 0.0 &&
+                  COLLISION_ENERGY_KEPT_WITH_LOSSES <= 1.0 &&
+                  COLLISION_ENERGY_KEPT_ELASTIC > 0.0 &&
+                  COLLISION_ENERGY_KEPT_ELASTIC <= 1.0,
+    "Collision energy kept multipliers must be in (0.0, 1.0].");
+inline constexpr GLfloat PARTICLE_BOX_FACE_ALPHA = 0.08f;
+static_assert(
+    PARTICLE_BOX_FACE_ALPHA >= 0.0f && PARTICLE_BOX_FACE_ALPHA <= 1.0f,
+    "Particle box face alpha must be in [0.0, 1.0].");
 
 inline constexpr std::array<GLfloat, 4> BACKGROUND_CLEAR_COLOR = {
     1.0f, 1.0f, 1.0f, 1.0f};

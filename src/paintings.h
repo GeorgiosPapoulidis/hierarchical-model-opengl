@@ -1,8 +1,8 @@
 #pragma once
-#include "config.h"
 #include <GL/freeglut.h>
+#include <array>
 
-void hierarchicalModelPaint();
+void hierarchicalModelPaint(const std::array<GLdouble, 16> &modelviewMatrix);
 
 void torsoPaint();
 
@@ -24,4 +24,4 @@ void backShinPaint();
 
 void footPaint();
 
-void particleSystemPaint();
+void particleSystemPaint(const std::array<GLdouble, 16> &modelviewMatrix);

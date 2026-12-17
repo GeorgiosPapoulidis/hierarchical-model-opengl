@@ -68,3 +68,14 @@ bool spawnParticleForQuestion(QuestionID particleQuestionID) {
   particles.push_back(p);
   return true;
 }
+
+void spawnParticleTimer(int questionID) {
+  if (spawnParticleForQuestion(static_cast<QuestionID>(questionID))) {
+    glutPostRedisplay();
+  }
+
+  // The timer keeps re-arming periodically in the background,
+  // but it only spawns particles when the active question ID matches
+  glutTimerFunc(
+      PARTICLE_SPAWN_INTERVAL_MILLISECONDS, spawnParticleTimer, questionID);
+}

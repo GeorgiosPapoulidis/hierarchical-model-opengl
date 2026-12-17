@@ -2,48 +2,81 @@
 #include "config.h"
 #include <GL/freeglut.h>
 
-void cylinderUpwardsPaint(float radius, float height) {
-  if (!globalQuad.has_value()) {
-    return;
-  }
-
-  glPushMatrix();
-  glRotatef(-90.0f, 1.0f, 0.0f, 0.0f);
-
+static void cylinderAlongPositiveZPaint(double radius, double height) {
   gluCylinder(globalQuad.value(), radius, radius, height, 32, 1);
 
   glPushMatrix();
-  glRotatef(180.0f, 1.0f, 0.0f, 0.0f);
-  gluDisk(globalQuad.value(), 0, radius, 32, 1);
+  glRotated(180.0, 1.0, 0.0, 0.0);
+  gluDisk(globalQuad.value(), 0.0, radius, 32, 1);
   glPopMatrix();
 
   glPushMatrix();
-  glTranslatef(0.0f, 0.0f, height);
-  gluDisk(globalQuad.value(), 0, radius, 32, 1);
-  glPopMatrix();
-
+  glTranslated(0.0, 0.0, height);
+  gluDisk(globalQuad.value(), 0.0, radius, 32, 1);
   glPopMatrix();
 }
 
-void cylinderToTheRightPaint(float radius, float height) {
+void cylinderUpwardsPaint(double radius, double height) {
   if (!globalQuad.has_value()) {
     return;
   }
 
   glPushMatrix();
-  glRotatef(90.0f, 0.0f, 1.0f, 0.0f);
+  glRotated(-90.0, 1.0, 0.0, 0.0);
+  cylinderAlongPositiveZPaint(radius, height);
+  glPopMatrix();
+}
 
-  gluCylinder(globalQuad.value(), radius, radius, height, 32, 1);
+void cylinderToTheRightPaint(double radius, double height) {
+  if (!globalQuad.has_value()) {
+    return;
+  }
 
   glPushMatrix();
-  glRotatef(180.0f, 1.0f, 0.0f, 0.0f);
-  gluDisk(globalQuad.value(), 0, radius, 32, 1);
+  glRotated(90.0, 0.0, 1.0, 0.0);
+  cylinderAlongPositiveZPaint(radius, height);
   glPopMatrix();
+}
 
-  glPushMatrix();
-  glTranslatef(0.0f, 0.0f, height);
-  gluDisk(globalQuad.value(), 0, radius, 32, 1);
-  glPopMatrix();
+void updateParticleAxisWithCollision(double &position, double &velocity,
+    double windVelocity, double collisionBound, double energyKept) {
+  double totalVelocity = velocity + windVelocity;
+  if (velocity == 0.0) {
+    if ((position >= collisionBound && windVelocity > 0.0) ||
+        (position <= -collisionBound && windVelocity < 0.0)) {
+      totalVelocity = 0.0;
+    }
+  }
 
-  glPopMatrix();
+  double oldPosition = position;
+  position += totalVelocity;
+
+  if (totalVelocity > 0.0 && position > collisionBound) {
+    double wall = collisionBound;
+    double collisionTimeFraction = (wall - oldPosition) / totalVelocity;
+
+    // Compute internal velocity so the total bounce velocity is correct
+    velocity = (-totalVelocity * energyKept) - windVelocity;
+
+    double timeRemaining = 1.0 - collisionTimeFraction;
+    double newTotalVelocity = velocity + windVelocity;
+
+    position = wall + (newTotalVelocity * timeRemaining);
+    if (position > wall) {
+      position = wall;
+    }
+  } else if (totalVelocity < 0.0 && position < -collisionBound) {
+    double wall = -collisionBound;
+    double collisionTimeFraction = (wall - oldPosition) / totalVelocity;
+
+    velocity = (-totalVelocity * energyKept) - windVelocity;
+
+    double timeRemaining = 1.0 - collisionTimeFraction;
+    double newTotalVelocity = velocity + windVelocity;
+
+    position = wall + (newTotalVelocity * timeRemaining);
+    if (position < wall) {
+      position = wall;
+    }
+  }
 }
