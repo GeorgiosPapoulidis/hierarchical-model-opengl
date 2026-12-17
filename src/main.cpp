@@ -36,7 +36,8 @@ static void applyWindToParticleAxisOnToggleOff(
           (position <= -PARTICLE_COLLISION_BOUND && windVelocity < 0.0))) {
     return;
   }
-  velocity += windVelocity;
+  velocity = std::clamp(velocity + windVelocity, -MAXIMUM_PARTICLE_AXIS_SPEED,
+      MAXIMUM_PARTICLE_AXIS_SPEED);
 }
 
 static void menuHandler(int menuOption) {

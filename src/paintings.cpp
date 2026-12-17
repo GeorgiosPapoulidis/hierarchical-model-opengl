@@ -217,11 +217,11 @@ void particleSystemPaint(const std::array<GLdouble, 16> &modelviewMatrix) {
 
   for (Particle &particle : particles) {
     updateParticleAxisWithCollision(particle.x, particle.velocityX, windX,
-        PARTICLE_COLLISION_BOUND, energyKept);
+        PARTICLE_COLLISION_BOUND, energyKept, MAXIMUM_PARTICLE_AXIS_SPEED);
     updateParticleAxisWithCollision(particle.y, particle.velocityY, windY,
-        PARTICLE_COLLISION_BOUND, energyKept);
+        PARTICLE_COLLISION_BOUND, energyKept, MAXIMUM_PARTICLE_AXIS_SPEED);
     updateParticleAxisWithCollision(particle.z, particle.velocityZ, windZ,
-        PARTICLE_COLLISION_BOUND, energyKept);
+        PARTICLE_COLLISION_BOUND, energyKept, MAXIMUM_PARTICLE_AXIS_SPEED);
 
     glPushMatrix();
     glTranslated(particle.x, particle.y, particle.z);

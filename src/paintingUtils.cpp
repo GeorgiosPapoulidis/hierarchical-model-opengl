@@ -1,6 +1,7 @@
 #include "paintingUtils.h"
 #include "config.h"
 #include <GL/freeglut.h>
+#include <algorithm>
 
 static void cylinderAlongPositiveZPaint(double radius, double height) {
   gluCylinder(globalQuad.value(), radius, radius, height, 32, 1);
@@ -39,8 +40,10 @@ void cylinderToTheRightPaint(double radius, double height) {
 }
 
 void updateParticleAxisWithCollision(double &position, double &velocity,
-    double windVelocity, double collisionBound, double energyKept) {
-  double totalVelocity = velocity + windVelocity;
+    double windVelocity, double collisionBound, double energyKept,
+    double maxAxisSpeed) {
+  double totalVelocity =
+      std::clamp(velocity + windVelocity, -maxAxisSpeed, maxAxisSpeed);
   if (velocity == 0.0) {
     if ((position >= collisionBound && windVelocity > 0.0) ||
         (position <= -collisionBound && windVelocity < 0.0)) {

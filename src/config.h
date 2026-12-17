@@ -143,6 +143,11 @@ static_assert(
     "Particle radius must be in (0, PARTICLE_SPAWN_BOX_HALF_EXTENT).");
 inline constexpr double PARTICLE_COLLISION_BOUND =
     PARTICLE_SPAWN_BOX_HALF_EXTENT - PARTICLE_RADIUS;
+inline constexpr double MAXIMUM_PARTICLE_AXIS_SPEED = 50.0;
+static_assert(MAXIMUM_PARTICLE_AXIS_SPEED >= MAXIMUM_PARTICLE_SPEED &&
+                  MAXIMUM_PARTICLE_AXIS_SPEED <= PARTICLE_COLLISION_BOUND,
+    "Maximum particle axis speed must be in [MAXIMUM_PARTICLE_SPEED, "
+    "PARTICLE_COLLISION_BOUND].");
 inline constexpr double WIND_VELOCITY_X = 5.0;
 inline constexpr double WIND_VELOCITY_Y = 0.0;
 inline constexpr double WIND_VELOCITY_Z = 3.0;
