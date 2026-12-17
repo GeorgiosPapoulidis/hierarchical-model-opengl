@@ -4,6 +4,8 @@
 #include <GL/freeglut.h>
 #include <algorithm>
 #include <array>
+#include <optional>
+#include <vector>
 
 static bool advanceRotationTowardTarget(
     double targetRotation, double &currentRotation, double rotationIncrement) {
@@ -99,8 +101,8 @@ void neckPaint() {
   glColor3fv(LIGHT_BROWN_2.data());
   glRotated(currentNeckRotation, 0.0, 0.0, 1.0);
   cylinderToTheRightPaint(NECK_RADIUS, NECK_LENGTH);
-  glTranslated(NECK_LENGTH - (HEAD_RADIUS / 2.0), 0.0, 0.0);
   glPushMatrix();
+  glTranslated(NECK_LENGTH - (HEAD_RADIUS / 2.0), 0.0, 0.0);
   headPaint();
   glPopMatrix();
 }
@@ -120,56 +122,71 @@ void tailPaint() {
 void frontLeftThighPaint() {
   glColor3fv(LIGHT_BROWN_2.data());
   cylinderToTheRightPaint(THIGH_RADIUS, THIGH_LENGTH);
+  glPushMatrix();
   glTranslated(THIGH_LENGTH - THIGH_RADIUS / 2.0, 0.0, 0.0);
   frontLeftShinPaint();
+  glPopMatrix();
 }
 
 void frontLeftShinPaint() {
   glColor3fv(LIGHT_BROWN_3.data());
   cylinderToTheRightPaint(SHIN_RADIUS, SHIN_LENGTH);
+  glPushMatrix();
   glTranslated(
       SHIN_LENGTH - FOOT_RADIUS, SHIN_RADIUS / 2.0 - (FOOT_RADIUS / 2.0), 0.0);
   glRotated(90.0, 0.0, 0.0, 1.0);
   footPaint();
+  glPopMatrix();
 }
 
 void frontRightThighPaint() {
   glColor3fv(LIGHT_BROWN_2.data());
   cylinderToTheRightPaint(THIGH_RADIUS, THIGH_LENGTH);
+  glPushMatrix();
   glTranslated(THIGH_LENGTH - THIGH_RADIUS / 2.0, 0.0, 0.0);
   frontRightShinPaint();
+  glPopMatrix();
 }
 
 void frontRightShinPaint() {
-  double shinRotation = currentFrontLegRotation *
-                        (FRONT_SHIN_ANGLE_INCREMENT / THIGH_ANGLE_INCREMENT);
-  double footRotation = currentFrontLegRotation *
-                        (FRONT_FOOT_ANGLE_INCREMENT / THIGH_ANGLE_INCREMENT);
+  double thighOffset = currentFrontLegRotation - MIN_THIGH_ANGLE;
+  double shinRotation =
+      MIN_FRONT_SHIN_ANGLE +
+      thighOffset * (FRONT_SHIN_ANGLE_INCREMENT / THIGH_ANGLE_INCREMENT);
+  double footRotation =
+      MIN_FRONT_FOOT_ANGLE +
+      thighOffset * (FRONT_FOOT_ANGLE_INCREMENT / THIGH_ANGLE_INCREMENT);
 
   glColor3fv(LIGHT_BROWN_3.data());
   glRotated(-shinRotation, 0.0, 0.0, 1.0);
   cylinderToTheRightPaint(SHIN_RADIUS, SHIN_LENGTH);
+  glPushMatrix();
   glTranslated(
       SHIN_LENGTH - FOOT_RADIUS, SHIN_RADIUS / 2.0 - (FOOT_RADIUS / 2.0), 0.0);
   glRotated(90.0, 0.0, 0.0, 1.0);
   glRotated(-footRotation, 0.0, 0.0, 1.0);
   footPaint();
+  glPopMatrix();
 }
 
 void backThighPaint() {
   glColor3fv(LIGHT_BROWN_2.data());
   cylinderToTheRightPaint(THIGH_RADIUS, THIGH_LENGTH);
+  glPushMatrix();
   glTranslated(THIGH_LENGTH - THIGH_RADIUS / 2.0, 0.0, 0.0);
   backShinPaint();
+  glPopMatrix();
 }
 
 void backShinPaint() {
   glColor3fv(LIGHT_BROWN_3.data());
   cylinderToTheRightPaint(SHIN_RADIUS, SHIN_LENGTH);
+  glPushMatrix();
   glTranslated(
       SHIN_LENGTH - FOOT_RADIUS, SHIN_RADIUS / 2.0 - (FOOT_RADIUS / 2.0), 0.0);
   glRotated(90.0, 0.0, 0.0, 1.0);
   footPaint();
+  glPopMatrix();
 }
 
 void footPaint() {

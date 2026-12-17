@@ -1,6 +1,6 @@
 Active development of this project happens on GitLab on https://gitlab.com/geopapougr/hierarchical-model-opengl
 
-This is a tool for viewing a hierarchical model in 3D space, and performing multiple compound configurable movements, that respect the hierarchical nature of the model. A 3D space of balls is also available, with toggles for different physics calculations. Both are implemented in OpenGL.
+This is a tool for viewing a hierarchical model in 3D space, and performing multiple compound configurable movements that respect the hierarchical nature of the model. A 3D space of balls is also available, with toggles for different physics calculations. Both are implemented in OpenGL.
 
 Requirements:
 1. CMake 3.13+

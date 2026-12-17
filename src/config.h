@@ -245,8 +245,12 @@ extern int previousMouseWindowY;
 extern std::optional<GLUquadric *> globalQuad;
 
 struct Particle {
-  double x, y, z;
-  double velocityX, velocityY, velocityZ;
-  std::array<GLfloat, 3> color;
+  double x = 0.0;
+  double y = 0.0;
+  double z = 0.0;
+  double velocityX = 0.0;
+  double velocityY = 0.0;
+  double velocityZ = 0.0;
+  std::array<GLfloat, 3> color = {0.0f, 0.0f, 0.0f};
 };
 extern std::vector<Particle> particles;

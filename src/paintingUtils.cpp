@@ -2,6 +2,7 @@
 #include "config.h"
 #include <GL/freeglut.h>
 #include <algorithm>
+#include <optional>
 
 static void cylinderAlongPositiveZPaint(double radius, double height) {
   gluCylinder(globalQuad.value(), radius, radius, height, 32, 1);

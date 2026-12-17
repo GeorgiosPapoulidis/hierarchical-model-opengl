@@ -6,7 +6,10 @@
 #include "utils.h"
 #include <GL/freeglut.h>
 #include <algorithm>
+#include <array>
 #include <iostream>
+#include <optional>
+#include <vector>
 
 static void menuStatus(int status, int, int) {
   if (status == GLUT_MENU_IN_USE) {
@@ -27,17 +30,6 @@ static void display() {
     break;
   }
   glutSwapBuffers();
-}
-
-static void applyWindToParticleAxisOnToggleOff(
-    double position, double &velocity, double windVelocity) {
-  if (velocity == 0.0 &&
-      ((position >= PARTICLE_COLLISION_BOUND && windVelocity > 0.0) ||
-          (position <= -PARTICLE_COLLISION_BOUND && windVelocity < 0.0))) {
-    return;
-  }
-  velocity = std::clamp(velocity + windVelocity, -MAXIMUM_PARTICLE_AXIS_SPEED,
-      MAXIMUM_PARTICLE_AXIS_SPEED);
 }
 
 static void menuHandler(int menuOption) {
@@ -103,8 +95,8 @@ static void menuHandler(int menuOption) {
       currentFrontLegRotationIncrement =
           (targetFrontLegRotation - currentFrontLegRotation) /
           TICKS_PER_ANIMATION;
+      glutPostRedisplay();
     }
-    glutPostRedisplay();
     break;
   case FRONT_LEG_DOWN_MENU_OPTION:
     if (targetFrontLegRotation > MIN_THIGH_ANGLE) {
@@ -113,8 +105,8 @@ static void menuHandler(int menuOption) {
       currentFrontLegRotationIncrement =
           (targetFrontLegRotation - currentFrontLegRotation) /
           TICKS_PER_ANIMATION;
+      glutPostRedisplay();
     }
-    glutPostRedisplay();
     break;
   case STAND_UP_MENU_OPTION:
     if (targetBodyRotation < MAX_TORSO_ANGLE) {
@@ -122,8 +114,8 @@ static void menuHandler(int menuOption) {
           std::min(targetBodyRotation + TORSO_ANGLE_INCREMENT, MAX_TORSO_ANGLE);
       currentBodyRotationIncrement =
           (targetBodyRotation - currentBodyRotation) / TICKS_PER_ANIMATION;
+      glutPostRedisplay();
     }
-    glutPostRedisplay();
     break;
   case SIT_DOWN_MENU_OPTION:
     if (targetBodyRotation > MIN_TORSO_ANGLE) {
@@ -131,8 +123,8 @@ static void menuHandler(int menuOption) {
           std::max(targetBodyRotation - TORSO_ANGLE_INCREMENT, MIN_TORSO_ANGLE);
       currentBodyRotationIncrement =
           (targetBodyRotation - currentBodyRotation) / TICKS_PER_ANIMATION;
+      glutPostRedisplay();
     }
-    glutPostRedisplay();
     break;
   case LOOK_UP_MENU_OPTION:
     if (targetNeckRotation < MAX_NECK_ANGLE) {
@@ -140,8 +132,8 @@ static void menuHandler(int menuOption) {
           std::min(targetNeckRotation + NECK_ANGLE_INCREMENT, MAX_NECK_ANGLE);
       currentNeckRotationIncrement =
           (targetNeckRotation - currentNeckRotation) / TICKS_PER_ANIMATION;
+      glutPostRedisplay();
     }
-    glutPostRedisplay();
     break;
   case LOOK_DOWN_MENU_OPTION:
     if (targetNeckRotation > MIN_NECK_ANGLE) {
@@ -149,8 +141,8 @@ static void menuHandler(int menuOption) {
           std::max(targetNeckRotation - NECK_ANGLE_INCREMENT, MIN_NECK_ANGLE);
       currentNeckRotationIncrement =
           (targetNeckRotation - currentNeckRotation) / TICKS_PER_ANIMATION;
+      glutPostRedisplay();
     }
-    glutPostRedisplay();
     break;
   case PRINT_TOOLTIP_TO_CONSOLE_MENU_OPTION:
     std::cout << "Click one of the first 2 menu options to change the question "

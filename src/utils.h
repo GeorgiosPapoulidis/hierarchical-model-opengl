@@ -18,3 +18,6 @@ void initQuadric();
 bool spawnParticleForQuestion(QuestionID particleQuestionID);
 
 void spawnParticleTimer(int questionID);
+
+void applyWindToParticleAxisOnToggleOff(
+    double position, double &velocity, double windVelocity);

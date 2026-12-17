@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <iostream>
 #include <optional>
+#include <random>
+#include <vector>
 
 void windowResized(int newWidth, int newHeight) {
   if (newWidth <= 0 || newHeight <= 0) {
@@ -34,6 +36,11 @@ void clearInputState() {
 }
 
 void initQuadric() {
+  if (globalQuad.has_value()) {
+    gluDeleteQuadric(globalQuad.value());
+    globalQuad.reset();
+  }
+
   GLUquadric *quad = gluNewQuadric();
   if (quad == nullptr) {
     std::cerr << "Failed to create GLU quadric.\n";
@@ -77,6 +84,15 @@ bool spawnParticleForQuestion(QuestionID particleQuestionID) {
 }
 
 void spawnParticleTimer(int questionID) {
+  switch (questionID) {
+  case HIERARCHICAL_MODEL_QUESTION_ID:
+  case PARTICLE_SYSTEM_QUESTION_ID:
+    break;
+  default:
+    std::cerr << "Invalid question ID for particle timer.\n";
+    return;
+  }
+
   if (spawnParticleForQuestion(static_cast<QuestionID>(questionID))) {
     glutPostRedisplay();
   }
@@ -85,4 +101,15 @@ void spawnParticleTimer(int questionID) {
   // but it only spawns particles when the active question ID matches
   glutTimerFunc(
       PARTICLE_SPAWN_INTERVAL_MILLISECONDS, spawnParticleTimer, questionID);
+}
+
+void applyWindToParticleAxisOnToggleOff(
+    double position, double &velocity, double windVelocity) {
+  if (velocity == 0.0 &&
+      ((position >= PARTICLE_COLLISION_BOUND && windVelocity > 0.0) ||
+          (position <= -PARTICLE_COLLISION_BOUND && windVelocity < 0.0))) {
+    return;
+  }
+  velocity = std::clamp(velocity + windVelocity, -MAXIMUM_PARTICLE_AXIS_SPEED,
+      MAXIMUM_PARTICLE_AXIS_SPEED);
 }
