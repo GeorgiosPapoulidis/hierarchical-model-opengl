@@ -110,7 +110,9 @@ void neckPaint() {
 
 void headPaint() {
   glColor3fv(LIGHT_BROWN_4.data());
-  gluSphere(globalQuad, HEAD_RADIUS, 32, 32);
+  if (globalQuad.has_value()) {
+    gluSphere(globalQuad.value(), HEAD_RADIUS, 32, 32);
+  }
 }
 
 void frontLeftThighPaint() {
@@ -243,13 +245,12 @@ void particleSystemPaint() {
 
     double energyKept = (collisionLossesEnabled) ? 0.8 : 1.0;
 
-    // --- ΑΞΟΝΑΣ X ---
+    // --- X AXIS ---
     if (totalVx > 0.0 && particle.x > 250.0 - 3.0) {
       double wallX = 250.0 - 3.0;
       double collisionTimeFraction = (wallX - oldX) / totalVx;
 
-      // Υπολογισμός εσωτερικής ταχύτητας ώστε η συνολική επιστροφή να είναι
-      // σωστή
+      // Compute internal velocity so the total bounce velocity is correct
       particle.velocityX = (-totalVx * energyKept) - windX;
 
       double timeRemaining = 1.0 - collisionTimeFraction;
@@ -272,7 +273,7 @@ void particleSystemPaint() {
         particle.x = wallX;
     }
 
-    // --- ΑΞΟΝΑΣ Y ---
+    // --- Y AXIS ---
     if (totalVy > 0.0 && particle.y > 250.0 - 3.0) {
       double wallY = 250.0 - 3.0;
       double collisionTimeFraction = (wallY - oldY) / totalVy;
@@ -299,7 +300,7 @@ void particleSystemPaint() {
         particle.y = wallY;
     }
 
-    // --- ΑΞΟΝΑΣ Z ---
+    // --- Z AXIS ---
     if (totalVz > 0.0 && particle.z > 250.0 - 3.0) {
       double wallZ = 250.0 - 3.0;
       double collisionTimeFraction = (wallZ - oldZ) / totalVz;

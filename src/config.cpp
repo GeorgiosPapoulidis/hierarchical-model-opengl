@@ -1,4 +1,5 @@
 #include "config.h"
+#include <optional>
 
 static constexpr std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT>
 createInitialModelviewMatrices() {
@@ -24,7 +25,7 @@ std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT>
 
 std::mt19937 globalRNG(std::random_device{}());
 std::uniform_real_distribution<double> positionDoubleDistribution(
-    -250.0, 250.0);
+    -PARTICLE_SPAWN_BOX_HALF_EXTENT, PARTICLE_SPAWN_BOX_HALF_EXTENT);
 std::uniform_real_distribution<GLfloat> globalNormalizedFloatDistribution(
     0.0f, 1.0f);
 std::uniform_real_distribution<double> speedDoubleDistribution(
@@ -48,6 +49,6 @@ bool windEnabled = DEFAULT_WIND;
 int previousMouseWindowX = -1;
 int previousMouseWindowY = -1;
 
-GLUquadric *globalQuad = nullptr;
+std::optional<GLUquadric *> globalQuad = std::nullopt;
 
 std::vector<Particle> particles;

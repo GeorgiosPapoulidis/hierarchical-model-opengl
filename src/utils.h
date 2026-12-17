@@ -1,4 +1,5 @@
 #pragma once
+#include "config.h"
 #include <GL/freeglut.h>
 #include <array>
 
@@ -11,3 +12,7 @@ inline std::array<GLint, 4> getViewport() {
 void windowResized(int newWidth, int newHeight);
 
 void clearInputState();
+
+void initQuadric();
+
+bool spawnParticleForQuestion(QuestionID particleQuestionID);

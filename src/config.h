@@ -2,6 +2,7 @@
 #include <GL/freeglut.h>
 #include <array>
 #include <cstddef>
+#include <optional>
 #include <random>
 #include <vector>
 
@@ -37,33 +38,46 @@ inline constexpr int INITIAL_WINDOW_WIDTH = 1200;
 inline constexpr int INITIAL_WINDOW_HEIGHT = 800;
 static_assert(INITIAL_WINDOW_WIDTH > 0 && INITIAL_WINDOW_HEIGHT > 0,
     "Initial window dimensions must be > 0.");
+inline constexpr int MSAA_SAMPLE_COUNT = 8;
+static_assert(MSAA_SAMPLE_COUNT >= 0, "MSAA sample count cannot be negative.");
 
 inline constexpr bool DEFAULT_COLLISION_ENERGY_LOSSES = false;
 inline constexpr bool DEFAULT_WIND = false;
 
 inline constexpr double MAX_TORSO_ANGLE = 65.0;
 inline constexpr double MIN_TORSO_ANGLE = 0.0;
-inline constexpr double TORSO_ANGLE_INCREMENT = 15;
+inline constexpr double TORSO_ANGLE_INCREMENT = 15.0;
 inline constexpr double MAX_NECK_ANGLE = 25.0;
 inline constexpr double MIN_NECK_ANGLE = -25.0;
-inline constexpr double NECK_ANGLE_INCREMENT = 15;
+inline constexpr double NECK_ANGLE_INCREMENT = 15.0;
 inline constexpr double MAX_THIGH_ANGLE = 25.0;
 inline constexpr double MIN_THIGH_ANGLE = 0.0;
-inline constexpr double THIGH_ANGLE_INCREMENT = 10;
-inline constexpr double TICKS_PER_ANIMATION = 100;
+inline constexpr double THIGH_ANGLE_INCREMENT = 10.0;
+inline constexpr double TICKS_PER_ANIMATION = 100.0;
+static_assert(MAX_TORSO_ANGLE >= MIN_TORSO_ANGLE &&
+                  MAX_NECK_ANGLE >= MIN_NECK_ANGLE &&
+                  MAX_THIGH_ANGLE >= MIN_THIGH_ANGLE &&
+                  TORSO_ANGLE_INCREMENT > 0.0 && NECK_ANGLE_INCREMENT > 0.0 &&
+                  THIGH_ANGLE_INCREMENT > 0.0 && TICKS_PER_ANIMATION > 0.0,
+    "Model angle bounds, increments, and animation ticks must be valid.");
 
-inline constexpr double Y_LEVEL_OF_BODY = 100;
-inline constexpr double TORSO_RADIUS = 100;
-inline constexpr double TORSO_LENGTH = 350;
-inline constexpr double THIGH_RADIUS = 30;
-inline constexpr double THIGH_LENGTH = 130 + (double)TORSO_RADIUS / 2;
-inline constexpr double SHIN_RADIUS = 20;
-inline constexpr double SHIN_LENGTH = 100;
-inline constexpr double FOOT_RADIUS = 10;
-inline constexpr double FOOT_LENGTH = 80;
-inline constexpr double NECK_RADIUS = 20;
-inline constexpr double NECK_LENGTH = 180 + (double)NECK_RADIUS / 2;
-inline constexpr double HEAD_RADIUS = 60;
+inline constexpr double Y_LEVEL_OF_BODY = 100.0;
+inline constexpr double TORSO_RADIUS = 100.0;
+inline constexpr double TORSO_LENGTH = 350.0;
+inline constexpr double THIGH_RADIUS = 30.0;
+inline constexpr double THIGH_LENGTH = 130.0 + TORSO_RADIUS / 2.0;
+inline constexpr double SHIN_RADIUS = 20.0;
+inline constexpr double SHIN_LENGTH = 100.0;
+inline constexpr double FOOT_RADIUS = 10.0;
+inline constexpr double FOOT_LENGTH = 80.0;
+inline constexpr double NECK_RADIUS = 20.0;
+inline constexpr double NECK_LENGTH = 180.0 + NECK_RADIUS / 2.0;
+inline constexpr double HEAD_RADIUS = 60.0;
+static_assert(TORSO_RADIUS > 0.0 && TORSO_LENGTH > 0.0 && THIGH_RADIUS > 0.0 &&
+                  THIGH_LENGTH > 0.0 && SHIN_RADIUS > 0.0 &&
+                  SHIN_LENGTH > 0.0 && FOOT_RADIUS > 0.0 && FOOT_LENGTH > 0.0 &&
+                  NECK_RADIUS > 0.0 && NECK_LENGTH > 0.0 && HEAD_RADIUS > 0.0,
+    "All model dimensions must be > 0.");
 
 inline constexpr double X_AXIS_MOVEMENT_INCREMENT = 10.0;
 inline constexpr double Y_AXIS_MOVEMENT_INCREMENT = 10.0;
@@ -87,9 +101,22 @@ inline constexpr double MOUSE_CIRCULAR_ROTATION_MINIMUM_RADIUS_SQUARED = 1.0;
 static_assert(MOUSE_CIRCULAR_ROTATION_MINIMUM_RADIUS_SQUARED > 0.0,
     "Circular rotation minimum radius squared must be > 0.");
 
-inline constexpr double MINIMUM_PARTICLE_SPEED = 1;
-inline constexpr double MAXIMUM_PARTICLE_SPEED = 10;
+inline constexpr double MINIMUM_PARTICLE_SPEED = 1.0;
+inline constexpr double MAXIMUM_PARTICLE_SPEED = 10.0;
+static_assert(MINIMUM_PARTICLE_SPEED > 0.0 &&
+                  MAXIMUM_PARTICLE_SPEED >= MINIMUM_PARTICLE_SPEED,
+    "Particle speed bounds must be positive and ordered.");
+inline constexpr std::size_t MAX_PARTICLES = 10;
+static_assert(MAX_PARTICLES > 0, "Maximum particle count must be > 0.");
+inline constexpr unsigned int PARTICLE_SPAWN_INTERVAL_MILLISECONDS = 3000;
+static_assert(PARTICLE_SPAWN_INTERVAL_MILLISECONDS > 0,
+    "Particle spawn interval must be > 0.");
+inline constexpr double PARTICLE_SPAWN_BOX_HALF_EXTENT = 250.0;
+static_assert(PARTICLE_SPAWN_BOX_HALF_EXTENT > 0.0,
+    "Particle spawn box half-extent must be > 0.");
 
+inline constexpr std::array<GLfloat, 4> BACKGROUND_CLEAR_COLOR = {
+    1.0f, 1.0f, 1.0f, 1.0f};
 inline constexpr std::array<GLfloat, 3> LIGHT_BROWN_1 = {0.87f, 0.72f, 0.53f};
 inline constexpr std::array<GLfloat, 3> LIGHT_BROWN_2 = {0.78f, 0.65f, 0.47f};
 inline constexpr std::array<GLfloat, 3> LIGHT_BROWN_3 = {0.70f, 0.58f, 0.41f};
@@ -104,7 +131,8 @@ constexpr bool areColorChannelsInUnitRange(
   }
   return true;
 }
-static_assert(areColorChannelsInUnitRange(LIGHT_BROWN_1) &&
+static_assert(areColorChannelsInUnitRange(BACKGROUND_CLEAR_COLOR) &&
+                  areColorChannelsInUnitRange(LIGHT_BROWN_1) &&
                   areColorChannelsInUnitRange(LIGHT_BROWN_2) &&
                   areColorChannelsInUnitRange(LIGHT_BROWN_3) &&
                   areColorChannelsInUnitRange(LIGHT_BROWN_4),
@@ -158,7 +186,7 @@ extern bool windEnabled;
 extern int previousMouseWindowX;
 extern int previousMouseWindowY;
 
-extern GLUquadric *globalQuad;
+extern std::optional<GLUquadric *> globalQuad;
 
 struct Particle {
   double x, y, z;
