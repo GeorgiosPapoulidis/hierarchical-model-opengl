@@ -1,5 +1,9 @@
 #include "config.h"
+#include <GL/freeglut.h>
+#include <array>
 #include <optional>
+#include <random>
+#include <vector>
 
 static constexpr std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT>
 createInitialModelviewMatrices() {
@@ -8,15 +12,15 @@ createInitialModelviewMatrices() {
   return matrices;
 }
 
-double targetBodyRotation = 0;
-double targetNeckRotation = 0;
-double targetFrontLegRotation = 0;
-double currentBodyRotation = 0;
-double currentNeckRotation = 0;
-double currentFrontLegRotation = 0;
-double currentBodyRotationIncrement = 0;
-double currentNeckRotationIncrement = 0;
-double currentFrontLegRotationIncrement = 0;
+double targetBodyRotation = 0.0;
+double targetNeckRotation = 0.0;
+double targetFrontLegRotation = 0.0;
+double currentBodyRotation = 0.0;
+double currentNeckRotation = 0.0;
+double currentFrontLegRotation = 0.0;
+double currentBodyRotationIncrement = 0.0;
+double currentNeckRotationIncrement = 0.0;
+double currentFrontLegRotationIncrement = 0.0;
 
 std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT> modelviewMatrices =
     createInitialModelviewMatrices();
@@ -25,7 +29,7 @@ std::array<std::array<GLdouble, 16>, QUESTION_ID_COUNT>
 
 std::mt19937 globalRNG(std::random_device{}());
 std::uniform_real_distribution<double> positionDoubleDistribution(
-    -PARTICLE_SPAWN_BOX_HALF_EXTENT, PARTICLE_SPAWN_BOX_HALF_EXTENT);
+    -PARTICLE_COLLISION_BOUND, PARTICLE_COLLISION_BOUND);
 std::uniform_real_distribution<GLfloat> globalNormalizedFloatDistribution(
     0.0f, 1.0f);
 std::uniform_real_distribution<double> speedDoubleDistribution(

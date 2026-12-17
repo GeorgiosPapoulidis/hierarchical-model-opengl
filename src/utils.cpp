@@ -2,6 +2,8 @@
 #include "config.h"
 #include <GL/freeglut.h>
 #include <algorithm>
+#include <iostream>
+#include <optional>
 
 void windowResized(int newWidth, int newHeight) {
   if (newWidth <= 0 || newHeight <= 0) {
@@ -33,6 +35,11 @@ void clearInputState() {
 
 void initQuadric() {
   GLUquadric *quad = gluNewQuadric();
+  if (quad == nullptr) {
+    std::cerr << "Failed to create GLU quadric.\n";
+    globalQuad = std::nullopt;
+    return;
+  }
   gluQuadricDrawStyle(quad, GLU_FILL);
   gluQuadricNormals(quad, GLU_SMOOTH);
   globalQuad = quad;

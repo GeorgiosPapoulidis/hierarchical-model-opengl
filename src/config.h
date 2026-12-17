@@ -160,6 +160,12 @@ static_assert(
 
 inline constexpr std::array<GLfloat, 4> BACKGROUND_CLEAR_COLOR = {
     1.0f, 1.0f, 1.0f, 1.0f};
+inline constexpr std::array<GLfloat, 4> LIGHT_POSITION = {
+    0.0f, static_cast<GLfloat>(INITIAL_WINDOW_HEIGHT), 0.0f, 1.0f};
+inline constexpr std::array<GLfloat, 4> LIGHT_AMBIENT_COLOR = {
+    0.3f, 0.3f, 0.3f, 1.0f};
+inline constexpr std::array<GLfloat, 4> LIGHT_DIFFUSE_COLOR = {
+    1.0f, 1.0f, 1.0f, 1.0f};
 inline constexpr std::array<GLfloat, 3> LIGHT_BROWN_1 = {0.87f, 0.72f, 0.53f};
 inline constexpr std::array<GLfloat, 3> LIGHT_BROWN_2 = {0.78f, 0.65f, 0.47f};
 inline constexpr std::array<GLfloat, 3> LIGHT_BROWN_3 = {0.70f, 0.58f, 0.41f};
@@ -175,6 +181,8 @@ constexpr bool areColorChannelsInUnitRange(
   return true;
 }
 static_assert(areColorChannelsInUnitRange(BACKGROUND_CLEAR_COLOR) &&
+                  areColorChannelsInUnitRange(LIGHT_AMBIENT_COLOR) &&
+                  areColorChannelsInUnitRange(LIGHT_DIFFUSE_COLOR) &&
                   areColorChannelsInUnitRange(LIGHT_BROWN_1) &&
                   areColorChannelsInUnitRange(LIGHT_BROWN_2) &&
                   areColorChannelsInUnitRange(LIGHT_BROWN_3) &&

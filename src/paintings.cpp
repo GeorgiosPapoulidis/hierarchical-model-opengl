@@ -135,8 +135,6 @@ void frontLeftShinPaint() {
 
 void frontRightThighPaint() {
   glColor3fv(LIGHT_BROWN_2.data());
-  glRotated(currentFrontLegRotation, 0.0, 0.0, 1.0);
-  glRotated(-currentFrontLegRotation, 0.0, 0.0, 1.0);
   cylinderToTheRightPaint(THIGH_RADIUS, THIGH_LENGTH);
   glTranslated(THIGH_LENGTH - THIGH_RADIUS / 2.0, 0.0, 0.0);
   frontRightShinPaint();
@@ -189,9 +187,10 @@ void particleSystemPaint(const std::array<GLdouble, 16> &modelviewMatrix) {
   double size = PARTICLE_SPAWN_BOX_HALF_EXTENT;
   GLfloat alpha = PARTICLE_BOX_FACE_ALPHA;
 
-  // Draw Botton surface
+  // Draw Bottom surface
   glDepthMask(GL_TRUE);
   glBegin(GL_QUADS);
+  glNormal3d(0.0, 1.0, 0.0);
   glColor4f(0.0f, 1.0f, 0.0f, 1.0f);
   glVertex3d(-size, -size, -size);
   glVertex3d(size, -size, -size);
@@ -199,6 +198,7 @@ void particleSystemPaint(const std::array<GLdouble, 16> &modelviewMatrix) {
   glVertex3d(-size, -size, size);
   glEnd();
   glBegin(GL_QUADS);
+  glNormal3d(0.0, -1.0, 0.0);
   glColor4f(0.0f, 0.0f, 0.0f, 1.0f);
   glVertex3d(-size, -size - 1.0, -size);
   glVertex3d(size, -size - 1.0, -size);
@@ -207,15 +207,15 @@ void particleSystemPaint(const std::array<GLdouble, 16> &modelviewMatrix) {
   glEnd();
 
   // Draw particles
-  for (auto &particle : particles) {
-    double windX = windEnabled ? WIND_VELOCITY_X : 0.0;
-    double windY = windEnabled ? WIND_VELOCITY_Y : 0.0;
-    double windZ = windEnabled ? WIND_VELOCITY_Z : 0.0;
+  double windX = windEnabled ? WIND_VELOCITY_X : 0.0;
+  double windY = windEnabled ? WIND_VELOCITY_Y : 0.0;
+  double windZ = windEnabled ? WIND_VELOCITY_Z : 0.0;
 
-    double energyKept = (collisionLossesEnabled)
-                            ? COLLISION_ENERGY_KEPT_WITH_LOSSES
-                            : COLLISION_ENERGY_KEPT_ELASTIC;
+  double energyKept = (collisionLossesEnabled)
+                          ? COLLISION_ENERGY_KEPT_WITH_LOSSES
+                          : COLLISION_ENERGY_KEPT_ELASTIC;
 
+  for (Particle &particle : particles) {
     updateParticleAxisWithCollision(particle.x, particle.velocityX, windX,
         PARTICLE_COLLISION_BOUND, energyKept);
     updateParticleAxisWithCollision(particle.y, particle.velocityY, windY,
@@ -235,36 +235,42 @@ void particleSystemPaint(const std::array<GLdouble, 16> &modelviewMatrix) {
   glDepthMask(GL_FALSE);
   glBegin(GL_QUADS);
 
+  glNormal3d(0.0, 0.0, 1.0);
   glColor4f(1.0f, 0.0f, 0.0f, alpha);
   glVertex3d(-size, -size, size);
   glVertex3d(size, -size, size);
   glVertex3d(size, size, size);
   glVertex3d(-size, size, size);
 
+  glNormal3d(0.0, 0.0, -1.0);
   glColor4f(1.0f, 1.0f, 0.0f, alpha);
   glVertex3d(-size, -size, -size);
   glVertex3d(-size, size, -size);
   glVertex3d(size, size, -size);
   glVertex3d(size, -size, -size);
 
+  glNormal3d(0.0, 1.0, 0.0);
   glColor4f(0.0f, 0.0f, 1.0f, alpha);
   glVertex3d(-size, size, -size);
   glVertex3d(-size, size, size);
   glVertex3d(size, size, size);
   glVertex3d(size, size, -size);
 
+  glNormal3d(0.0, 1.0, 0.0);
   glColor4f(0.0f, 1.0f, 0.0f, 1.0f);
   glVertex3d(-size, -size, -size);
   glVertex3d(size, -size, -size);
   glVertex3d(size, -size, size);
   glVertex3d(-size, -size, size);
 
+  glNormal3d(1.0, 0.0, 0.0);
   glColor4f(1.0f, 0.0f, 1.0f, alpha);
   glVertex3d(size, -size, -size);
   glVertex3d(size, size, -size);
   glVertex3d(size, size, size);
   glVertex3d(size, -size, size);
 
+  glNormal3d(-1.0, 0.0, 0.0);
   glColor4f(0.0f, 1.0f, 1.0f, alpha);
   glVertex3d(-size, -size, -size);
   glVertex3d(-size, -size, size);
@@ -274,6 +280,7 @@ void particleSystemPaint(const std::array<GLdouble, 16> &modelviewMatrix) {
   glEnd();
 
   glDepthMask(GL_TRUE);
+  glPopMatrix();
 
   glutPostRedisplay();
 }

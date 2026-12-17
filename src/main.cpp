@@ -11,7 +11,6 @@
 static void menuStatus(int status, int, int) {
   if (status == GLUT_MENU_IN_USE) {
     clearInputState();
-    glutPostRedisplay();
   }
 }
 
@@ -28,6 +27,16 @@ static void display() {
     break;
   }
   glutSwapBuffers();
+}
+
+static void applyWindToParticleAxisOnToggleOff(
+    double position, double &velocity, double windVelocity) {
+  if (velocity == 0.0 &&
+      ((position >= PARTICLE_COLLISION_BOUND && windVelocity > 0.0) ||
+          (position <= -PARTICLE_COLLISION_BOUND && windVelocity < 0.0))) {
+    return;
+  }
+  velocity += windVelocity;
 }
 
 static void menuHandler(int menuOption) {
@@ -59,21 +68,27 @@ static void menuHandler(int menuOption) {
   case TOGGLE_WIND_MENU_OPTION:
     if (windEnabled) {
       for (Particle &particle : particles) {
-        particle.velocityX += WIND_VELOCITY_X;
-        particle.velocityY += WIND_VELOCITY_Y;
-        particle.velocityZ += WIND_VELOCITY_Z;
+        applyWindToParticleAxisOnToggleOff(
+            particle.x, particle.velocityX, WIND_VELOCITY_X);
+        applyWindToParticleAxisOnToggleOff(
+            particle.y, particle.velocityY, WIND_VELOCITY_Y);
+        applyWindToParticleAxisOnToggleOff(
+            particle.z, particle.velocityZ, WIND_VELOCITY_Z);
       }
     }
     windEnabled = !windEnabled;
     glutPostRedisplay();
     break;
   case RESET_MODEL_MENU_OPTION:
-    currentBodyRotation = 0;
-    currentFrontLegRotation = 0;
-    currentNeckRotation = 0;
-    targetBodyRotation = 0;
-    targetFrontLegRotation = 0;
-    targetNeckRotation = 0;
+    currentBodyRotation = 0.0;
+    currentFrontLegRotation = 0.0;
+    currentNeckRotation = 0.0;
+    targetBodyRotation = 0.0;
+    targetFrontLegRotation = 0.0;
+    targetNeckRotation = 0.0;
+    currentBodyRotationIncrement = 0.0;
+    currentFrontLegRotationIncrement = 0.0;
+    currentNeckRotationIncrement = 0.0;
     glutPostRedisplay();
     break;
   case CLEAR_ALL_PARTICLES_MENU_OPTION:
@@ -180,7 +195,7 @@ static void menuHandler(int menuOption) {
   }
 }
 
-// Create all right-click menus and attach the default one
+// Create all right-click menus
 static void createMenus() {
   int hierarchicalModelMenuID = glutCreateMenu(menuHandler);
   glutAddMenuEntry("Hierarchical Model", HIERARCHICAL_MODEL_MENU_OPTION);
@@ -210,9 +225,6 @@ static void createMenus() {
       "Print Tooltip To Console", PRINT_TOOLTIP_TO_CONSOLE_MENU_OPTION);
 
   rightClickMenuIDs[PARTICLE_SYSTEM_QUESTION_ID] = particleSystemMenuID;
-
-  glutSetMenu(rightClickMenuIDs[currentQuestionID]);
-  glutAttachMenu(GLUT_RIGHT_BUTTON);
 }
 
 int main(int argc, char **argv) {
@@ -242,12 +254,9 @@ int main(int argc, char **argv) {
   glEnable(GL_LIGHT0);
   glEnable(GL_COLOR_MATERIAL);
   glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-  GLfloat lightPos[] = {0.0f, INITIAL_WINDOW_HEIGHT, 0.0f, 1.0f};
-  glLightfv(GL_LIGHT0, GL_POSITION, lightPos);
-  GLfloat ambient[] = {0.3f, 0.3f, 0.3f, 1.0f};
-  GLfloat diffuse[] = {1.0f, 1.0f, 1.0f, 1.0f};
-  glLightfv(GL_LIGHT0, GL_AMBIENT, ambient);
-  glLightfv(GL_LIGHT0, GL_DIFFUSE, diffuse);
+  glLightfv(GL_LIGHT0, GL_POSITION, LIGHT_POSITION.data());
+  glLightfv(GL_LIGHT0, GL_AMBIENT, LIGHT_AMBIENT_COLOR.data());
+  glLightfv(GL_LIGHT0, GL_DIFFUSE, LIGHT_DIFFUSE_COLOR.data());
 
   glutDisplayFunc(display);
   glutReshapeFunc(windowResized);
