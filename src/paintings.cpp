@@ -86,6 +86,13 @@ void torsoPaint() {
   glRotated(-currentBodyRotation, 0.0, 0.0, 1.0);
   backThighPaint();
   glPopMatrix();
+
+  // Draw tail
+  glPushMatrix();
+  glTranslated(TAIL_RADIUS, TORSO_RADIUS / 2.0 - TAIL_RADIUS / 2.0, 0.0);
+  glRotated(180.0 + TAIL_DOWNWARD_ANGLE_DEGREES, 0.0, 0.0, 1.0);
+  tailPaint();
+  glPopMatrix();
 }
 
 void neckPaint() {
@@ -103,6 +110,11 @@ void headPaint() {
   if (globalQuad.has_value()) {
     gluSphere(globalQuad.value(), HEAD_RADIUS, 32, 32);
   }
+}
+
+void tailPaint() {
+  glColor3fv(LIGHT_BROWN_2.data());
+  cylinderToTheRightPaint(TAIL_RADIUS, TAIL_LENGTH);
 }
 
 void frontLeftThighPaint() {
@@ -131,13 +143,18 @@ void frontRightThighPaint() {
 }
 
 void frontRightShinPaint() {
+  double shinRotation = currentFrontLegRotation *
+                        (FRONT_SHIN_ANGLE_INCREMENT / THIGH_ANGLE_INCREMENT);
+  double footRotation = currentFrontLegRotation *
+                        (FRONT_FOOT_ANGLE_INCREMENT / THIGH_ANGLE_INCREMENT);
+
   glColor3fv(LIGHT_BROWN_3.data());
-  glRotated(-currentFrontLegRotation, 0.0, 0.0, 1.0);
+  glRotated(-shinRotation, 0.0, 0.0, 1.0);
   cylinderToTheRightPaint(SHIN_RADIUS, SHIN_LENGTH);
   glTranslated(
       SHIN_LENGTH - FOOT_RADIUS, SHIN_RADIUS / 2.0 - (FOOT_RADIUS / 2.0), 0.0);
   glRotated(90.0, 0.0, 0.0, 1.0);
-  glRotated(-currentFrontLegRotation, 0.0, 0.0, 1.0);
+  glRotated(-footRotation, 0.0, 0.0, 1.0);
   footPaint();
 }
 

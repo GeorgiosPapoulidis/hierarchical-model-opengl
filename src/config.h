@@ -50,16 +50,36 @@ inline constexpr double TORSO_ANGLE_INCREMENT = 15.0;
 inline constexpr double MAX_NECK_ANGLE = 25.0;
 inline constexpr double MIN_NECK_ANGLE = -25.0;
 inline constexpr double NECK_ANGLE_INCREMENT = 15.0;
-inline constexpr double MAX_THIGH_ANGLE = 25.0;
+inline constexpr double MAX_THIGH_ANGLE = 50.0;
 inline constexpr double MIN_THIGH_ANGLE = 0.0;
-inline constexpr double THIGH_ANGLE_INCREMENT = 10.0;
+inline constexpr double THIGH_ANGLE_INCREMENT = 20.0;
+inline constexpr double MAX_FRONT_SHIN_ANGLE = 50.0;
+inline constexpr double MIN_FRONT_SHIN_ANGLE = 0.0;
+inline constexpr double FRONT_SHIN_ANGLE_INCREMENT = 20.0;
+inline constexpr double MAX_FRONT_FOOT_ANGLE = 37.5;
+inline constexpr double MIN_FRONT_FOOT_ANGLE = 0.0;
+inline constexpr double FRONT_FOOT_ANGLE_INCREMENT = 15.0;
+inline constexpr double TAIL_DOWNWARD_ANGLE_DEGREES = 25.0;
 inline constexpr double TICKS_PER_ANIMATION = 100.0;
-static_assert(MAX_TORSO_ANGLE >= MIN_TORSO_ANGLE &&
-                  MAX_NECK_ANGLE >= MIN_NECK_ANGLE &&
-                  MAX_THIGH_ANGLE >= MIN_THIGH_ANGLE &&
-                  TORSO_ANGLE_INCREMENT > 0.0 && NECK_ANGLE_INCREMENT > 0.0 &&
-                  THIGH_ANGLE_INCREMENT > 0.0 && TICKS_PER_ANIMATION > 0.0,
+static_assert(
+    MAX_TORSO_ANGLE >= MIN_TORSO_ANGLE && MAX_NECK_ANGLE >= MIN_NECK_ANGLE &&
+        MAX_THIGH_ANGLE >= MIN_THIGH_ANGLE &&
+        MAX_FRONT_SHIN_ANGLE >= MIN_FRONT_SHIN_ANGLE &&
+        MAX_FRONT_FOOT_ANGLE >= MIN_FRONT_FOOT_ANGLE &&
+        TORSO_ANGLE_INCREMENT > 0.0 && NECK_ANGLE_INCREMENT > 0.0 &&
+        THIGH_ANGLE_INCREMENT > 0.0 && FRONT_SHIN_ANGLE_INCREMENT > 0.0 &&
+        FRONT_FOOT_ANGLE_INCREMENT > 0.0 &&
+        TAIL_DOWNWARD_ANGLE_DEGREES >= 0.0 &&
+        TAIL_DOWNWARD_ANGLE_DEGREES < 90.0 && TICKS_PER_ANIMATION > 0.0,
     "Model angle bounds, increments, and animation ticks must be valid.");
+static_assert(
+    (MAX_FRONT_SHIN_ANGLE - MIN_FRONT_SHIN_ANGLE) * THIGH_ANGLE_INCREMENT ==
+        (MAX_THIGH_ANGLE - MIN_THIGH_ANGLE) * FRONT_SHIN_ANGLE_INCREMENT,
+    "Front shin max angle and increment must stay proportional to thigh.");
+static_assert(
+    (MAX_FRONT_FOOT_ANGLE - MIN_FRONT_FOOT_ANGLE) * THIGH_ANGLE_INCREMENT ==
+        (MAX_THIGH_ANGLE - MIN_THIGH_ANGLE) * FRONT_FOOT_ANGLE_INCREMENT,
+    "Front foot max angle and increment must stay proportional to thigh.");
 
 inline constexpr double Y_LEVEL_OF_BODY = 100.0;
 inline constexpr double TORSO_RADIUS = 100.0;
@@ -73,10 +93,13 @@ inline constexpr double FOOT_LENGTH = 80.0;
 inline constexpr double NECK_RADIUS = 20.0;
 inline constexpr double NECK_LENGTH = 180.0 + NECK_RADIUS / 2.0;
 inline constexpr double HEAD_RADIUS = 60.0;
+inline constexpr double TAIL_RADIUS = 15.0;
+inline constexpr double TAIL_LENGTH = 150.0 + TAIL_RADIUS / 2.0;
 static_assert(TORSO_RADIUS > 0.0 && TORSO_LENGTH > 0.0 && THIGH_RADIUS > 0.0 &&
                   THIGH_LENGTH > 0.0 && SHIN_RADIUS > 0.0 &&
                   SHIN_LENGTH > 0.0 && FOOT_RADIUS > 0.0 && FOOT_LENGTH > 0.0 &&
-                  NECK_RADIUS > 0.0 && NECK_LENGTH > 0.0 && HEAD_RADIUS > 0.0,
+                  NECK_RADIUS > 0.0 && NECK_LENGTH > 0.0 && HEAD_RADIUS > 0.0 &&
+                  TAIL_RADIUS > 0.0 && TAIL_LENGTH > 0.0,
     "All model dimensions must be > 0.");
 
 inline constexpr double X_AXIS_MOVEMENT_INCREMENT = 10.0;

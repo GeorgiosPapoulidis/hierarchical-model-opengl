@@ -10,6 +10,8 @@ void neckPaint();
 
 void headPaint();
 
+void tailPaint();
+
 void frontLeftThighPaint();
 
 void frontLeftShinPaint();
